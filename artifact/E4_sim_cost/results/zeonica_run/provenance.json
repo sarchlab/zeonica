@@ -1,0 +1,38 @@
+{
+  "zeonica": {
+    "path": "/scratch/data/yijia/zeonica_ae_e4",
+    "commit": "1d39d2d4860d65c1b80956c7c9f1f6ed3f21d8e7",
+    "dirty": false
+  },
+  "source": "head",
+  "inputs": {
+    "programs": [
+      4,
+      8,
+      16,
+      32,
+      64,
+      96,
+      128
+    ],
+    "fabrics": [
+      4,
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    "identical_to_paper_inputs": true
+  },
+  "go": "go version go1.25.3 linux/amd64",
+  "host": {
+    "node": "yss2",
+    "machine": "x86_64",
+    "platform": "Linux-5.15.0-198-generic-x86_64-with-glibc2.35",
+    "cpu_count": 128
+  },
+  "timing_boundary": "host time of Driver.Run() inside the prebuilt runner; one process per run; median of the measured runs",
+  "warmup": 1,
+  "reps": 3
+}

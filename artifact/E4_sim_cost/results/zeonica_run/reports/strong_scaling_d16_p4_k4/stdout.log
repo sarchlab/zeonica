@@ -1,0 +1,24 @@
+run finished: active=4x4 k=4 seed=12345 run_elapsed_sec=0.002965037
+========================
+Zeonica Report Summary
+========================
+test: strong_scaling_d16_p4_k4
+log: strong_scaling_d16_p4_k4.json.log
+grid: 16x16
+cycles: total=15 active=15 idle=0
+events: total=506 inst=224 send=96 recv=160 memory=0
+simulation time: wall=0.003s
+throughput: inst/cycle=14.9333 events/cycle=33.7333 inst/s=75696.47
+backpressure: count=0 cycles=0
+stall breakdown: schedule_bubble=0 operand_wait=26 output_blocked=0
+active tiles: 16
+passed: true
+mismatch count: 0
+top hot tiles:
+  1) (2,0) util=73.33% activeCycles=11 totalEvents=39
+  2) (0,2) util=73.33% activeCycles=11 totalEvents=39
+  3) (3,0) util=73.33% activeCycles=11 totalEvents=31
+  4) (0,3) util=73.33% activeCycles=11 totalEvents=31
+  5) (1,0) util=66.67% activeCycles=10 totalEvents=38
+report saved: strong_scaling_d16_p4_k4.report.json
+2026/12/02 02:48:58 INFO link_defaults parsed in parse-only mode latency=1 bandwidth=32

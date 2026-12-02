@@ -1,0 +1,41 @@
+{
+  "description": "Fig. 7a-c simulation-cost sweeps on the routed-CGRA model (output-stationary N x N GEMM, K = N). Input hashes are those of the program and architecture files used for the paper's sweep.",
+  "workload": {
+    "fabric": 128,
+    "sizes": [4, 8, 16, 32, 64, 96, 128]
+  },
+  "idle_fabric": {
+    "problem_size": 4,
+    "fabrics": [4, 8, 16, 32, 64, 128],
+    "note": "Fig. 7b: a fixed 4 x 4 GEMM on fabrics from 4 x 4 to 128 x 128."
+  },
+  "program_sha256": {
+    "4": "ce1fc980e7233c9105ac5fd86ad88a334b3ea5995abb65a7454676bb30565edc",
+    "8": "d9605685b545013f5ae02e3da2f914ae515d23de3e35cdf7cce8fdb291f0c220",
+    "16": "6b480e088958d732dd1c0c92e71690603e39092c2c8b2489806cb88f8b2d4879",
+    "32": "cd84a24d3d2f98c43010b5a63a9f3be7ea5fee062db083eef424fe2d7bc66c3c",
+    "64": "5eeb42294aeb3f61fcddbbf9599e4e5dd000974474cb94db478b0d960b3b1917",
+    "96": "074513508579bd7408a78edb1dc5a305b6e12cbe11bbc365fc06f61b31c28ada",
+    "128": "e5c020b020a710cc80ea5648bed6a999ea83ef2c4ef635c10ce478e183ebc790"
+  },
+  "arch_spec_sha256": {
+    "4": "0bc307be5a4e4b7bd1c3ba0396b69889b613b792f5a1cc4f19af564b7bbb6661",
+    "8": "6644a578a1c81d753262c1a7893395fe26810a74523f4f5794e0ff1e97c93d80",
+    "16": "333b88d3eeedccc90bc607cc4848f7fcf94267d315fc6af00f9e084983853d83",
+    "32": "dce471217579815d698a7c20cb0e4b6a918e25a5627dff1dde4f350feb2e3382",
+    "64": "b0790ae143f0d83d6c3fcc2dd7d31fb642e3206f9fea2a83c411ec73a61b0e17",
+    "128": "7256dca057fef27e8605624b299987968eacbb29333d3da6b1240b4ad2d1efa3"
+  },
+  "checks": {
+    "idle_fabric_max_over_min": 2.0,
+    "workload_growth_min": 100.0
+  },
+  "paper": {
+    "fig7a_n4_ms": 3.5,
+    "fig7a_n128_ms": 181000,
+    "fig7b_min_ms": 3.0,
+    "fig7b_median_ms": 3.3,
+    "fig7b_max_ms": 4.7,
+    "fig7b_cv_pct": 19.4
+  }
+}

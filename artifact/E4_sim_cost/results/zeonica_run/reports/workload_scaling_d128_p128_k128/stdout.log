@@ -1,0 +1,24 @@
+run finished: active=128x128 k=128 seed=12345 run_elapsed_sec=192.045860658
+========================
+Zeonica Report Summary
+========================
+test: workload_scaling_d128_p128_k128
+log: workload_scaling_d128_p128_k128.json.log
+grid: 128x128
+cycles: total=511 active=511 idle=0
+events: total=16761338 inst=8355840 send=4161536 recv=4227072 memory=0
+simulation time: wall=192.046s
+throughput: inst/cycle=16351.9374 events/cycle=32801.0528 inst/s=43509.61
+backpressure: count=0 cycles=0
+stall breakdown: schedule_bubble=0 operand_wait=16890 output_blocked=0
+active tiles: 16384
+passed: true
+mismatch count: 0
+top hot tiles:
+  1) (2,0) util=50.68% activeCycles=259 totalEvents=1155
+  2) (3,0) util=50.68% activeCycles=259 totalEvents=1155
+  3) (4,0) util=50.68% activeCycles=259 totalEvents=1155
+  4) (5,0) util=50.68% activeCycles=259 totalEvents=1155
+  5) (6,0) util=50.68% activeCycles=259 totalEvents=1155
+report saved: workload_scaling_d128_p128_k128.report.json
+2026/12/02 02:45:43 INFO link_defaults parsed in parse-only mode latency=1 bandwidth=32

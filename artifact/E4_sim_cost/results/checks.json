@@ -1,0 +1,37 @@
+[
+  {
+    "check": "cases_present",
+    "status": "PASS",
+    "detail": "20 rows"
+  },
+  {
+    "check": "correctness",
+    "status": "PASS",
+    "detail": "all cases match the CPU-reference GEMM"
+  },
+  {
+    "check": "cycles_events",
+    "status": "PASS",
+    "detail": "total cycles and events identical to the paper's sweep in every case"
+  },
+  {
+    "check": "paper_annotations",
+    "status": "PASS",
+    "detail": "reference/paper_sweep_summary.csv reproduces the numbers printed in Fig. 7a-c: fig7a_n4_ms=3.5, fig7a_n128_ms=181000.0, fig7b_min_ms=3.0, fig7b_median_ms=3.3, fig7b_max_ms=4.7, fig7b_cv_pct=19.4"
+  },
+  {
+    "check": "fig7ac_grows",
+    "status": "PASS",
+    "detail": "N=4: 3.408 ms -> N=128: 191440.0 ms (56177x, increasing with N; required >= 100x)"
+  },
+  {
+    "check": "fig7b_flat",
+    "status": "PASS",
+    "detail": "fabrics 4x4 to 128x128 (1024x the tiles): 2.97 to 4.80 ms, max/min 1.62 (required <= 2.0); paper max/min 1.58"
+  },
+  {
+    "check": "fig7_measured_vs_paper",
+    "status": "INFO",
+    "detail": "N=4 3.41 ms (paper 3.50); N=128 191.4 s (paper 181.3 s); Fig. 7b median 3.61 ms (paper 3.30), CV 18.2% (paper 19.4%)"
+  }
+]
