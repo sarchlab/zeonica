@@ -1,18 +1,15 @@
 {
   "zeonica": {
-    "path": "/scratch/data/yijia/zeonica_ae_e1",
     "commit": "d7d749ff84aa8ed94a6650451024ec1e2ef13ba2",
     "dirty": false
   },
   "source": "head",
   "zeonica_testbench": {
-    "path": "/scratch/data/yijia/zeonica_ae_e1/test/Zeonica_Testbench",
     "commit": "6ed5ac6739c08cfd608873c04b6ac97b19810495",
     "dirty": false
   },
-  "go": "warning: both GOPATH and GOROOT are the same directory (/home/yijia/go); see https://go.dev/wiki/InstallTroubleshooting\ngo version go1.25.3 linux/amd64",
+  "go": "go version go1.25.3 linux/amd64",
   "host": {
-    "node": "yss2",
     "machine": "x86_64",
     "platform": "Linux-5.15.0-198-generic-x86_64-with-glibc2.35",
     "cpu_count": 128

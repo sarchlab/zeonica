@@ -39,7 +39,6 @@ def sh(cmd, cwd=None, env=None, capture=True):
 
 def git_info(repo: Path) -> dict:
     return {
-        "path": str(repo),
         "commit": sh(["git", "-C", str(repo), "rev-parse", "HEAD"]).strip(),
         # artifact/ holds this experiment's own results, which a rerun rewrites;
         # it is not part of the snapshot, so it does not count as dirty.
@@ -115,8 +114,8 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
 
     prov = make_snapshot(args.zeonica.resolve(), src, args.source)
-    prov["go"] = sh(["go", "version"]).strip()
-    prov["host"] = {"node": platform.node(), "machine": platform.machine(),
+    prov["go"] = sh(["go", "version"]).strip().splitlines()[-1]
+    prov["host"] = {"machine": platform.machine(),
                     "platform": platform.platform(), "cpu_count": os.cpu_count()}
     prov["timing_boundary"] = ("external monotonic elapsed time around the prebuilt "
                                "kernel binary process; tracing on (as configured by the "
