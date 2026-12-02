@@ -1,5 +1,5 @@
 {
-  "_comment": "sha256 of the STONNE statistics files left by the historical (2026-03-06) Fig. 5 sweep in /scratch/data/yijia/stonne/output (not shipped: up to 47 MB each). STONNE writes no timestamp inside these files, so a rerun of the same command reproduces them byte for byte. The 4x4 file was produced with -num_ms=64 (its hardwareConfiguration.MSNetwork.ms_size is 64), which differs from the num_ms=16 in data.csv; 'command' records the num_ms each file was produced with.",
+  "_comment": "sha256 of the STONNE statistics files left by the historical (2026-03-06) Fig. 5 sweep in <workspace>/stonne/output (not shipped: up to 47 MB each). STONNE writes no timestamp inside these files, so a rerun of the same command reproduces them byte for byte. The 4x4 file was produced with -num_ms=64 (its hardwareConfiguration.MSNetwork.ms_size is 64), which differs from the num_ms=16 in data.csv; 'command' records the num_ms each file was produced with.",
   "files": {
     "4x4":     {"num_ms": 64,    "txt": "6e2d76cf12d0f0172a6d6c0cf0491f1186f6444c401560198c13d14978add0d4", "counters": "7a399fa892af778fb83e3e9b7e2ddf34345f277152e6b34136595b19168efc8c",
                 "source": "output_stats_layer_TestLayer_architecture_MSes_64_dnbw_8_rn_bw_8timestamp_1772765188.{txt,counters} (identical: ..._1772766369)"},

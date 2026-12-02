@@ -1,15 +1,13 @@
 {
   "stonne": {
-    "path": "/scratch/data/yijia/stonne",
     "commit": "22634b8b7668c2691bc2df8f612232d90839df20",
     "dirty_tracked": false,
     "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
     "makefile_sha256": "6e83785564fe3868dd62484b9017b05c87023ad6be061e68489ae2cbc1426dff",
-    "binary": "/scratch/data/yijia/zeonica-hpca27-artifact/E2_stonne/results/stonne_run/src/stonne/stonne",
+    "binary": "src/stonne/stonne",
     "binary_sha256": "4c06ed69537d146668f0b656354d5198d8cc10e9db5fd0017ba435388681a221"
   },
   "host": {
-    "node": "yss2",
     "machine": "x86_64",
     "platform": "Linux-5.15.0-198-generic-x86_64-with-glibc2.35",
     "cpu_count": 128

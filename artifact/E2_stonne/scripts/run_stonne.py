@@ -64,7 +64,6 @@ def build(stonne: Path, src: Path, jobs: int) -> dict:
         shutil.rmtree(src)
     src.mkdir(parents=True)
     prov = {
-        "path": str(stonne),
         "commit": sh(["git", "-C", str(stonne), "rev-parse", "HEAD"]).strip(),
         "dirty_tracked": bool(sh(["git", "-C", str(stonne), "status", "--porcelain",
                                   "--untracked-files=no"]).strip()),
@@ -82,7 +81,7 @@ def build(stonne: Path, src: Path, jobs: int) -> dict:
         sys.exit("STONNE build failed; see build.log")
     prov["compiler"] = sh(["g++", "--version"]).splitlines()[0]
     prov["makefile_sha256"] = sha256(bdir / "Makefile")
-    prov["binary"] = str(binary)
+    prov["binary"] = str(binary.relative_to(src.parent))
     prov["binary_sha256"] = sha256(binary)
     return prov
 
@@ -137,8 +136,8 @@ def main():
         shutil.rmtree(sdir)
     sdir.mkdir(parents=True)
     prov = {"stonne": build(args.stonne.resolve(), out / "src", args.jobs)}
-    binary = Path(prov["stonne"]["binary"])
-    prov["host"] = {"node": platform.node(), "machine": platform.machine(),
+    binary = out / prov["stonne"]["binary"]
+    prov["host"] = {"machine": platform.machine(),
                     "platform": platform.platform(), "cpu_count": os.cpu_count()}
     prov["timing_boundary"] = ("external monotonic elapsed time around the prebuilt STONNE "
                                "process (median of measured runs)")
