@@ -49,7 +49,6 @@ def sh(cmd, cwd=None):
 
 def git_info(repo: Path) -> dict:
     return {
-        "path": str(repo),
         "commit": sh(["git", "-C", str(repo), "rev-parse", "HEAD"]).strip(),
         # artifact/ holds this experiment's own results, which a rerun rewrites;
         # it is not part of the snapshot, so it does not count as dirty.
@@ -184,7 +183,7 @@ def main():
 
     prov.update({
         "go": sh(["go", "version"]).strip().splitlines()[-1],
-        "host": {"node": platform.node(), "machine": platform.machine(),
+        "host": {"machine": platform.machine(),
                  "platform": platform.platform(), "cpu_count": os.cpu_count()},
         "timing_boundary": "host time of Driver.Run() inside the prebuilt runner; one process "
                            "per run; median of the measured runs",
