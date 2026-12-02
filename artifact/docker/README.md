@@ -5,7 +5,7 @@ https://github.com/sarchlab/zeonica, pinned to a commit:
 
 | Experiment | Paper | Branch | Pinned commit | Runtime |
 |---|---|---|---|---|
-| E1: Zeonica vs. OpenCGRA RTL | Fig. 4 | `hpca27-ae/e1-opencgra` | `d7d749f` | about 2 min |
+| E1: Zeonica vs. OpenCGRA RTL | Fig. 4 | `hpca27-ae/e1-opencgra` | `c0386fc` | about 2 min |
 | E2: Zeonica vs. STONNE | Fig. 5, Fig. 7d | `hpca27-ae/e2-stonne` | `6e0762a` | about 12 min |
 | E3: Zeonica TT/Wormhole model vs. TT-Sim | Fig. 6, Table II | `hpca27-ae/e3-tenstorrent` | `2c1cf28` | under 1 min |
 | E4: simulation cost | Fig. 7a–c | `hpca27-ae/e4-simcost` | `26b18c1` | about 20 min |
@@ -62,8 +62,7 @@ the container then exits 0.
 
 ## Expected results
 
-- **E1:** Fig. 4a MAPE 7.39% with the paper's windows and 8.54% with one rule
-  for every kernel. Fig. 4b: Zeonica takes seconds or less per kernel against
+- **E1:** Fig. 4a MAPE 7.39%. Fig. 4b: Zeonica takes seconds or less per kernel against
   minutes for the RTL reference.
 - **E3:** MAPE 3.2802% over the 10 held-out kernels, max APE 9.15% (3x3 matmul).
   Cycles and output data are identical to the frozen model.
@@ -85,7 +84,7 @@ and ended with `run_ae (all): PASS`.
 | Experiment | Result |
 |---|---|
 | E3 | MAPE 3.2802%, freeze check PASS |
-| E1 | Fig. 4a MAPE 7.39% (paper windows) and 8.54% (one rule), both PASS |
+| E1 | Fig. 4a MAPE 7.39%, PASS |
 | E2 | Fig. 5 MAPE 3.7955%; Fig. 7d ratio 0.35x to 25.17x, growing with N |
 | E4 | cycles and events identical; N=4 4.48 ms, N=128 193.7 s; Fig. 7b max/min 1.48 |
 

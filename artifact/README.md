@@ -8,7 +8,7 @@ lives on its own branch of https://github.com/sarchlab/zeonica, pinned to a comm
 
 | Experiment | Paper | Branch | Pinned commit | Runtime | Key result |
 |---|---|---|---|---|---|
-| E1: routed-CGRA model vs. OpenCGRA RTL | Fig. 4 | `hpca27-ae/e1-opencgra` | `d7d749f` | about 2 min | Fig. 4a MAPE 7.39% |
+| E1: routed-CGRA model vs. OpenCGRA RTL | Fig. 4 | `hpca27-ae/e1-opencgra` | `c0386fc` | about 2 min | Fig. 4a MAPE 7.39% |
 | E2: output-stationary model vs. STONNE | Fig. 5, Fig. 7d | `hpca27-ae/e2-stonne` | `6e0762a` | about 12 min | Fig. 5 MAPE 3.80%; Zeonica/STONNE host-time ratio grows with N |
 | E3: TT-style model vs. TT-Sim | Fig. 6, Table II | `hpca27-ae/e3-tenstorrent` | `2c1cf28` | under 1 min | MAPE 3.28%, max 9.15% |
 | E4: simulation cost | Fig. 7a–c | `hpca27-ae/e4-simcost` | `26b18c1` | about 20 min | time grows with active work, stays flat with idle fabric |
