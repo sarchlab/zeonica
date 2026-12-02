@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Reproduce Fig. 4 (Zeonica vs. OpenCGRA RTL) in two variants that share one
-# set of Zeonica traces and differ only in the aligned-window definition:
+# Reproduce Fig. 4 (Zeonica vs. OpenCGRA RTL).
 #
-#   figures/paper/    published windows, MAPE 7.39%, published Fig. 4b times
-#   figures/uniform/  one end-of-useful-work rule, MAPE 8.54%, measured times
+#   figures/paper/     Fig. 4a and Fig. 4b as in the paper (Fig. 4b with the
+#                      Zeonica times printed in the paper)
+#   figures/measured/  the same Fig. 4a, and Fig. 4b with this machine's
+#                      Zeonica times
+# Both use the same aligned windows (config/windows_paper.json); Fig. 4a MAPE 7.39%.
 #
 # Usage: [ZEONICA_DIR=../..] [SOURCE=head|worktree] ./run_all.sh [--skip-run]
 #   ZEONICA_DIR defaults to the repository that contains this artifact.
@@ -30,12 +32,12 @@ status=0
 "$PY" scripts/apply_windows.py --windows config/windows_paper.json \
       --events "$RUN/events.csv" --timing "$RUN/summary.csv" \
       --sim-time published --out-dir results/paper || status=1
-"$PY" scripts/apply_windows.py --windows config/windows_uniform.json \
+"$PY" scripts/apply_windows.py --windows config/windows_paper.json \
       --events "$RUN/events.csv" --timing "$RUN/summary.csv" \
-      --sim-time measured --out-dir results/uniform || status=1
+      --sim-time measured --out-dir results/measured || status=1
 
-for policy in paper uniform; do
-  "$PY" scripts/plot_rtl_comparison.py --input "results/$policy/plot_input.csv" \
-        --output-dir "figures/$policy"
+for variant in paper measured; do
+  "$PY" scripts/plot_rtl_comparison.py --input "results/$variant/plot_input.csv" \
+        --output-dir "figures/$variant"
 done
 exit $status

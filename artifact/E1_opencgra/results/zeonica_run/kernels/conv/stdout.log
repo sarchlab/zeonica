@@ -5,7 +5,7 @@ Connect Tile ( 0 , 3 ) to SharedMemory Controller ( 0 ) (already-created)
 Connect Tile ( 1 , 0 ) to SharedMemory Controller ( 0 ) (already-created)
 Connect Tile ( 2 , 0 ) to SharedMemory Controller ( 0 ) (already-created)
 Connect Tile ( 3 , 0 ) to SharedMemory Controller ( 0 ) (already-created)
-2026/12/02 02:19:42 INFO link_defaults parsed in parse-only mode latency=1 bandwidth=32
+2026/12/02 04:05:13 INFO link_defaults parsed in parse-only mode latency=1 bandwidth=32
 WriteSharedMemory( 3 , 0 )  0  <-  [0 0 0 1]
 WriteSharedMemory( 3 , 0 )  1  <-  [0 0 0 1]
 WriteSharedMemory( 3 , 0 )  2  <-  [0 0 0 1]
@@ -4356,8 +4356,8 @@ log: test/testbench/trace/conv.json.log
 grid: 4x4
 cycles: total=21009 active=21009 idle=0
 events: total=369682 inst=147033 send=84018 recv=84018 memory=16800
-simulation time: wall=8.945s
-throughput: inst/cycle=6.9986 events/cycle=17.5964 inst/s=16436.89
+simulation time: wall=8.702s
+throughput: inst/cycle=6.9986 events/cycle=17.5964 inst/s=16896.68
 backpressure: count=0 cycles=0
 stall breakdown: schedule_bubble=0 operand_wait=37813 output_blocked=0
 active tiles: 8

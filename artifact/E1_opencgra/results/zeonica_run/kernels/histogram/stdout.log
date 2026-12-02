@@ -14,24 +14,24 @@ Init DRAM for tile Device.Tile[3][0].Core at 0 3
 Init DRAM for tile Device.Tile[3][1].Core at 1 3
 Init DRAM for tile Device.Tile[3][2].Core at 2 3
 Init DRAM for tile Device.Tile[3][3].Core at 3 3
-2026/12/02 02:19:51 INFO link_defaults parsed in parse-only mode latency=1 bandwidth=32
-Using random seed: 1796177991926672733
+2026/12/02 04:05:22 INFO link_defaults parsed in parse-only mode latency=1 bandwidth=32
+Using random seed: 1796184322067807756
 program: map[(0,0):{[{{[]} [{[{GRANT_ONCE {[{false RED EAST}]} {[{false RED #0}]} 0 0 0}] map[#0RED:1] 0} {[{ADD {[{false RED NORTH}]} {[{false RED EAST} {false RED #-5}]} 26 0 5}] map[#-5RED:1 EASTRED:1] 5}] map[]}] 6 map[] map[] 1} (0,1):{[{{[]} [{[{DIV {[{false RED $0}]} {[{false RED SOUTH} {false RED #18}]} 29 1 6}] map[#18RED:1 SOUTHRED:1] 0} {[{SEXT {[{false RED $0}]} {[{false RED $0}]} 31 1 7}] map[$0RED:1] 1} {[{GEP {[{false RED $0} {false RED $1}]} {[{false RED #0} {false RED $0}]} 33 1 8}] map[#0RED:1 $0RED:1] 2} {[{LOAD {[{false RED $0}]} {[{false RED $0}]} 36 1 9}] map[$0RED:1] 3} {[{ADD {[{false RED $0}]} {[{false RED $0} {false RED #1}]} 38 1 10}] map[#1RED:1 $0RED:1] 4} {[{STORE {[]} {[{false RED $0} {false RED $1}]} 40 1 11}] map[$0RED:1 $1RED:1] 5}] map[]}] 6 map[] map[] 1} (1,0):{[{{[]} [{[{CTRL_MOV {[{false RED $0}]} {[{false RED NORTH}]} 27 1 6}] map[NORTHRED:1] 0} {[{PHI_START {[{false RED $0} {false RED NORTH}]} {[{false RED WEST} {false RED $0}]} 4 0 1}] map[$0RED:1 WESTRED:1] 1} {[{GEP {[{false RED $0}]} {[{false RED #0} {false RED $0}]} 8 0 2}] map[#0RED:1 $0RED:1] 2} {[{LOAD {[{false RED $0}]} {[{false RED $0}]} 13 0 3}] map[$0RED:1] 3} {[{MUL {[{false RED WEST}]} {[{false RED $0} {false RED #5}]} 20 0 4}] map[#5RED:1 $0RED:1] 4}] map[]}] 6 map[] map[] 1} (1,1):{[{{[]} [{[{ADD {[{false RED $0} {false RED $1}]} {[{false RED SOUTH} {false RED #1}]} 7 0 2}] map[#1RED:1 SOUTHRED:1] 2} {[{ICMP_EQ {[{false RED $0} {false RED NORTH} {false RED $2}]} {[{false RED $0} {false RED #20}]} 12 0 3}] map[#20RED:1 $0RED:1] 3} {[{NOT {[{false RED $0}]} {[{false RED $0}]} 19 0 4} {DATA_MOV {[{false RED NORTH}]} {[{false RED $2}]} 150000 0 4}] map[$0RED:1 $2RED:1] 4} {[{GRANT_PREDICATE {[{false RED SOUTH}]} {[{false RED $1} {false RED $0}]} 25 0 5}] map[$0RED:1 $1RED:1] 5}] map[]}] 6 map[] map[] 1} (1,2):{[{{[]} [{[{DATA_MOV {[{false RED $0}]} {[{false RED SOUTH}]} 14 0 4} {GRANT_PREDICATE {[{false RED $1}]} {[{false RED $0} {false RED $1}]} 18 1 10}] map[$0RED:1 $1RED:1 SOUTHRED:1] 4} {[{DATA_MOV {[{false RED $1}]} {[{false RED SOUTH}]} 15 0 5} {RETURN_VOID {[]} {[{false RED $1}]} 24 1 11}] map[$1RED:1 SOUTHRED:1] 5}] map[]}] 6 map[] map[] 1}]
 ========================
 ========================
 ========================
 output memory @ tile (0,1):
-  addr 0 -> 5
-  addr 1 -> 5
+  addr 0 -> 4
+  addr 1 -> 3
   addr 2 -> 1
-  addr 3 -> 5
-  addr 4 -> 3
+  addr 3 -> 6
+  addr 4 -> 4
 expected histogram (CPU):
-  addr 0 -> 5
-  addr 1 -> 5
+  addr 0 -> 4
+  addr 1 -> 3
   addr 2 -> 1
-  addr 3 -> 5
-  addr 4 -> 3
+  addr 3 -> 6
+  addr 4 -> 4
 ✅ output matches expected histogram
 ========================
 Zeonica Report Summary
@@ -41,8 +41,8 @@ log: histogram.json.log
 grid: 4x4
 cycles: total=227 active=227 idle=0
 events: total=1516 inst=816 send=262 recv=262 memory=25
-simulation time: wall=0.026s
-throughput: inst/cycle=3.5947 events/cycle=6.6784 inst/s=31470.47
+simulation time: wall=0.024s
+throughput: inst/cycle=3.5947 events/cycle=6.6784 inst/s=33368.98
 backpressure: count=0 cycles=0
 stall breakdown: schedule_bubble=0 operand_wait=151 output_blocked=0
 active tiles: 5

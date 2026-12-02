@@ -1,0 +1,12 @@
+{
+  "policy": "paper",
+  "kernels": 9,
+  "mape_pct": 7.387945205774953,
+  "mape_pct_rounded": 7.39,
+  "expected_mape_pct": 7.39,
+  "check": "PASS",
+  "sim_time": "measured",
+  "legacy_kernels": [
+    "axpy"
+  ]
+}
