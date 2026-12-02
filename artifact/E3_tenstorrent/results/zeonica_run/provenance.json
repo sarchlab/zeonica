@@ -13,7 +13,6 @@
   "go": "go version go1.25.3 linux/amd64",
   "build_flags": "-buildvcs=false -trimpath",
   "host": {
-    "node": "yss2",
     "machine": "x86_64",
     "platform": "Linux-5.15.0-198-generic-x86_64-with-glibc2.35",
     "cpu_count": 128,

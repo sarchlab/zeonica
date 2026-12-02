@@ -16,6 +16,14 @@ set -euo pipefail
 cd "$(dirname "$0")"
 PY="${PYTHON:-python3}"
 
+# The checks read the repository's git history, so this needs a full clone.
+if ! git -C ../.. rev-parse --git-dir >/dev/null 2>&1; then
+  echo "E3 needs a git clone of the repository, not an exported archive."; exit 1
+fi
+if [[ "$(git -C ../.. rev-parse --is-shallow-repository)" == "true" ]]; then
+  echo "E3 needs the full git history; run 'git fetch --unshallow' first."; exit 1
+fi
+
 status=0
 "$PY" scripts/check_freeze.py || status=1
 if [[ "${1:-}" != "--skip-run" ]]; then

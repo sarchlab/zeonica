@@ -8,7 +8,7 @@
  "fixed_cycles": 4237,
  "zeonica_cycles": 5208,
  "data_check": {
-  "source": "/scratch/data/yijia/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_dump/bcast_w_mul/dump",
+  "source": "<workspace>/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_dump/bcast_w_mul/dump",
   "mode": "bit_exact",
   "elements": 49152,
   "bit_exact": 49152,

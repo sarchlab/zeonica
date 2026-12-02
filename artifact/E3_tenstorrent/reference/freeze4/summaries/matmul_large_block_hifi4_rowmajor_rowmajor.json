@@ -8,7 +8,7 @@
  "fixed_cycles": 12723,
  "zeonica_cycles": 15027,
  "data_check": {
-  "source": "/scratch/data/yijia/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_dump/matmul_large_block_hifi4_rowmajor_rowmajor/dump",
+  "source": "<workspace>/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_dump/matmul_large_block_hifi4_rowmajor_rowmajor/dump",
   "mode": "bit_exact",
   "elements": 8192,
   "bit_exact": 8192,

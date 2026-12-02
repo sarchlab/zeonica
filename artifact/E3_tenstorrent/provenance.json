@@ -109,19 +109,19 @@
     }
   },
   "copied_from": {
-    "reference/ttsim_reference_cycles.json": "/scratch/data/yijia/zeonica_tt_functional_data_20261004/frozen/ttsim_reference_cycles.json",
-    "reference/kernel_partition.json": "/scratch/data/yijia/zeonica_tt_functional_data_20261004/frozen/kernel_partition.json",
-    "reference/ttsim_configuration_cb.csv": "/scratch/data/yijia/zeonica_hpca27_evaluation_20260723/deliverables/tt_sim_configuration.csv (column subset: kernel, shape, tile geometry, output tiles, data type, core grid, compute allocation, CB capacities, memory placement)",
-    "config/tt_eir_freeze4.yaml": "/scratch/data/yijia/zeonica_tt_eir_20261004/configs/tt_eir.yaml (== configs/tt_eir_freeze4.yaml)",
-    "config/pre_validation_freeze4.json": "/scratch/data/yijia/zeonica_tt_eir_20261004/frozen/pre_validation.json (== frozen/pre_validation_freeze4.json)",
-    "reference/freeze4/kernels.csv": "/scratch/data/yijia/zeonica_tt_eir_20261004/results/freeze4/kernels.csv",
-    "reference/freeze4/evaluation.json": "/scratch/data/yijia/zeonica_tt_eir_20261004/results/freeze4/evaluation.json",
-    "reference/freeze4/summaries/<kernel>.json": "/scratch/data/yijia/zeonica_tt_eir_20261004/results/freeze4/<kernel>/summary.json",
-    "reference/freeze4/zeonica_out.sha256": "sha256 of /scratch/data/yijia/zeonica_tt_eir_20261004/results/freeze4/<kernel>/zeonica_out.u32",
-    "reference/ttsim_gtest_nodump/<kernel>/{command.json,result.json,stdout.log}": "/scratch/data/yijia/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_nodump/<kernel>/",
-    "reference/ttsim_gtest_dump/<kernel>/{command.json,result.json,stdout.log}": "/scratch/data/yijia/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_dump/<kernel>/",
-    "reference/ttsim_gtest_dump/<kernel>/dump/{in0,in1,out}.{u32,json}": "/scratch/data/yijia/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_dump/<kernel>/dump/ (golden.* host references omitted: not read by the model)",
-    "reference/provenance/*": "/scratch/data/yijia/zeonica_tt_functional_data_20261004/frozen/ (ttsim_run_provenance.json = frozen/provenance.json), /scratch/data/yijia/zeonica_tt_functional_data_20261004/scripts/run_gtest_reference.py, /scratch/data/yijia/zeonica_tt_functional_data_20261004/raw/nodump_summary.txt"
+    "reference/ttsim_reference_cycles.json": "<workspace>/zeonica_tt_functional_data_20261004/frozen/ttsim_reference_cycles.json",
+    "reference/kernel_partition.json": "<workspace>/zeonica_tt_functional_data_20261004/frozen/kernel_partition.json",
+    "reference/ttsim_configuration_cb.csv": "<workspace>/zeonica_hpca27_evaluation_20260723/deliverables/tt_sim_configuration.csv (column subset: kernel, shape, tile geometry, output tiles, data type, core grid, compute allocation, CB capacities, memory placement)",
+    "config/tt_eir_freeze4.yaml": "<workspace>/zeonica_tt_eir_20261004/configs/tt_eir.yaml (== configs/tt_eir_freeze4.yaml)",
+    "config/pre_validation_freeze4.json": "<workspace>/zeonica_tt_eir_20261004/frozen/pre_validation.json (== frozen/pre_validation_freeze4.json)",
+    "reference/freeze4/kernels.csv": "<workspace>/zeonica_tt_eir_20261004/results/freeze4/kernels.csv",
+    "reference/freeze4/evaluation.json": "<workspace>/zeonica_tt_eir_20261004/results/freeze4/evaluation.json",
+    "reference/freeze4/summaries/<kernel>.json": "<workspace>/zeonica_tt_eir_20261004/results/freeze4/<kernel>/summary.json",
+    "reference/freeze4/zeonica_out.sha256": "sha256 of <workspace>/zeonica_tt_eir_20261004/results/freeze4/<kernel>/zeonica_out.u32",
+    "reference/ttsim_gtest_nodump/<kernel>/{command.json,result.json,stdout.log}": "<workspace>/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_nodump/<kernel>/",
+    "reference/ttsim_gtest_dump/<kernel>/{command.json,result.json,stdout.log}": "<workspace>/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_dump/<kernel>/",
+    "reference/ttsim_gtest_dump/<kernel>/dump/{in0,in1,out}.{u32,json}": "<workspace>/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_dump/<kernel>/dump/ (golden.* host references omitted: not read by the model)",
+    "reference/provenance/*": "<workspace>/zeonica_tt_functional_data_20261004/frozen/ (ttsim_run_provenance.json = frozen/provenance.json), <workspace>/zeonica_tt_functional_data_20261004/scripts/run_gtest_reference.py, <workspace>/zeonica_tt_functional_data_20261004/raw/nodump_summary.txt"
   },
   "sha256": {
     "reference/ttsim_reference_cycles.json": "09f2ed18ac87a33b9b1c69ea739127a24ef816163e56414b5550f47b3be7eee5",

@@ -8,7 +8,7 @@
  "fixed_cycles": 12483,
  "zeonica_cycles": 12608,
  "data_check": {
-  "source": "/scratch/data/yijia/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_dump/sfpu_tanh_4tile/dump",
+  "source": "<workspace>/zeonica_tt_functional_data_20261004/raw/ttsim_gtest_dump/sfpu_tanh_4tile/dump",
   "mode": "gtest_tolerance",
   "elements": 4096,
   "bit_exact": 2067,

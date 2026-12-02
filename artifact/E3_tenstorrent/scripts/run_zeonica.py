@@ -152,7 +152,7 @@ def main():
         "binary_sha256": sha256(binary),
         "go": go_version,
         "build_flags": "-buildvcs=false -trimpath",
-        "host": {"node": platform.node(), "machine": platform.machine(), "platform": platform.platform(),
+        "host": {"machine": platform.machine(), "platform": platform.platform(),
                  "cpu_count": os.cpu_count(), "python": platform.python_version()},
         "jobs": a.jobs,
         "seconds": {"build": round(build_s, 2), "kernels": round(run_s, 2), "total": round(time.monotonic() - t_start, 2)},
