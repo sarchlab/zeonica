@@ -1,0 +1,10 @@
+kernel,passed,total_cycles,last_true_any,last_true_store_or_return,last_true_store,last_true_return,tail_after_useful_work
+fir,True,165,163,163,,163,1
+gemm,True,1195,1193,1093,1092,1093,101
+gemv,True,277,176,176,176,175,100
+axpy,True,183,81,81,81,81,101
+bicg,True,857,848,848,848,755,8
+spmv,True,128,123,41,41,26,86
+relu,True,263,163,163,163,161,99
+conv,True,21009,21007,21007,,21007,1
+histogram,True,227,125,125,125,125,101

@@ -1,0 +1,110 @@
+Init DRAM for tile Device.Tile[0][0].Core at 0 0
+Init DRAM for tile Device.Tile[0][1].Core at 1 0
+Init DRAM for tile Device.Tile[0][2].Core at 2 0
+Init DRAM for tile Device.Tile[0][3].Core at 3 0
+Init DRAM for tile Device.Tile[1][0].Core at 0 1
+Init DRAM for tile Device.Tile[1][1].Core at 1 1
+Init DRAM for tile Device.Tile[1][2].Core at 2 1
+Init DRAM for tile Device.Tile[1][3].Core at 3 1
+Init DRAM for tile Device.Tile[2][0].Core at 0 2
+Init DRAM for tile Device.Tile[2][1].Core at 1 2
+Init DRAM for tile Device.Tile[2][2].Core at 2 2
+Init DRAM for tile Device.Tile[2][3].Core at 3 2
+Init DRAM for tile Device.Tile[3][0].Core at 0 3
+Init DRAM for tile Device.Tile[3][1].Core at 1 3
+Init DRAM for tile Device.Tile[3][2].Core at 2 3
+Init DRAM for tile Device.Tile[3][3].Core at 3 3
+2026/12/02 02:19:16 INFO link_defaults parsed in parse-only mode latency=1 bandwidth=32
+program: map[(0,2):{[{{[]} [{[{DATA_MOV {[{false RED EAST}]} {[{false RED $0}]} 120000 1 5}] map[$0RED:1] 0} {[{CTRL_MOV {[{false RED $1}]} {[{false RED EAST}]} 39 1 7}] map[EASTRED:1] 2} {[{GRANT_ONCE {[{false RED $0}]} {[{false RED #0}]} 1 0 3}] map[#0RED:1] 3} {[{PHI_START {[{false RED EAST} {false RED $0}]} {[{false RED $0} {false RED $1}]} 8 0 4}] map[$0RED:1 $1RED:1] 4}] map[]}] 5 map[] map[] 1} (1,0):{[{{[]} [{[{DATA_MOV {[{false RED $0}]} {[{false RED EAST}]} 26 1 6}] map[EASTRED:1] 1} {[{SEL {[{false RED $0}]} {[{false RED EAST} {false RED $0} {false RED NORTH}]} 38 1 7}] map[$0RED:1 EASTRED:1 NORTHRED:1] 2} {[{STORE {[]} {[{false RED $0} {false RED NORTH}]} 42 1 8}] map[$0RED:1 NORTHRED:1] 3}] map[]}] 5 map[] map[] 1} (1,1):{[{{[]} [{[{DATA_MOV {[{false RED SOUTH}]} {[{false RED NORTH}]} 130002 1 6}] map[NORTHRED:1] 1} {[{DATA_MOV {[{false RED SOUTH}]} {[{false RED EAST}]} 190001 1 7}] map[EASTRED:1] 2}] map[]}] 5 map[] map[] 1} (1,2):{[{{[]} [{[{GRANT_PREDICATE {[{false RED NORTH}]} {[{false RED $0} {false RED EAST}]} 28 1 5} {DATA_MOV {[{false RED SOUTH}]} {[{false RED WEST}]} 130001 1 5}] map[$0RED:1 EASTRED:1 WESTRED:1] 0} {[{GRANT_PREDICATE {[{false RED WEST}]} {[{false RED WEST} {false RED EAST}]} 36 1 6}] map[EASTRED:1 WESTRED:1] 1} {[{DATA_MOV {[{false RED $0}]} {[{false RED EAST}]} 23 0 4}] map[EASTRED:1] 4}] map[]}] 5 map[] map[] 1} (1,3):{[{{[]} [{[{RETURN_VOID {[]} {[{false RED SOUTH}]} 35 1 6}] map[SOUTHRED:1] 1}] map[]}] 5 map[] map[] 1} (2,0):{[{{[]} [{[{DATA_MOV {[{false RED WEST}]} {[{false RED EAST}]} 260001 1 5}] map[EASTRED:1] 0} {[{DATA_MOV {[{false RED WEST}]} {[{false RED EAST}]} 340001 1 6}] map[EASTRED:1] 1}] map[]}] 5 map[] map[] 1} (2,1):{[{{[]} [{[{GEP {[{false RED WEST}]} {[{false RED $0}]} 15 1 5}] map[$0RED:1] 0} {[{DATA_MOV {[{false RED $0}]} {[{false RED NORTH}]} 10 0 2}] map[NORTHRED:1] 2}] map[]}] 5 map[] map[] 1} (2,2):{[{{[]} [{[{GRANT_PREDICATE {[{false RED $0}]} {[{false RED $1} {false RED $0}]} 37 1 5} {DATA_MOV {[{false RED WEST}]} {[{false RED $2}]} 320000 1 5}] map[$0RED:1 $1RED:1 $2RED:1] 0} {[{PHI_START {[{false RED EAST} {false RED SOUTH} {false RED $0}]} {[{false RED EAST} {false RED $0}]} 7 0 1}] map[$0RED:1 EASTRED:1] 1} {[{ADD {[{false RED $0} {false RED $1}]} {[{false RED $0} {false RED #1}]} 14 0 2}] map[#1RED:1 $0RED:1] 2} {[{ICMP_EQ {[{false RED $0} {false RED WEST} {false RED $2}]} {[{false RED $0} {false RED #32}]} 21 0 3}] map[#32RED:1 $0RED:1] 3} {[{NOT {[{false RED $0} {false RED $2}]} {[{false RED $0}]} 29 0 4} {DATA_MOV {[{false RED WEST}]} {[{false RED $2}]} 240000 0 4}] map[$0RED:1 $2RED:1] 4}] map[]}] 5 map[] map[] 1} (3,0):{[{{[]} [{[{ICMP_SGE {[{false RED WEST}]} {[{false RED $0} {false RED #0}]} 30 1 5}] map[#0RED:1 $0RED:1] 0} {[{LOAD {[{false RED $0} {false RED WEST}]} {[{false RED NORTH}]} 22 0 4}] map[NORTHRED:1] 4}] map[]}] 5 map[] map[] 1} (3,1):{[{{[]} [{[{DATA_MOV {[{false RED SOUTH}]} {[{false RED NORTH}]} 200001 0 3}] map[NORTHRED:1] 3}] map[]}] 5 map[] map[] 1} (3,2):{[{{[]} [{[{GRANT_ONCE {[{false RED WEST}]} {[{false RED #0}]} 0 0 0}] map[#0RED:1] 0} {[{GEP {[{false RED SOUTH}]} {[{false RED WEST}]} 16 0 2}] map[WESTRED:1] 2}] map[]}] 5 map[] map[] 1}]
+========================
+========================
+========================
+output memory @ tile (1,0):
+  addr 0 -> 1
+  addr 1 -> 0
+  addr 2 -> 3
+  addr 3 -> 0
+  addr 4 -> 5
+  addr 5 -> 0
+  addr 6 -> 7
+  addr 7 -> 0
+  addr 8 -> 9
+  addr 9 -> 0
+  addr 10 -> 11
+  addr 11 -> 0
+  addr 12 -> 13
+  addr 13 -> 14
+  addr 14 -> 0
+  addr 15 -> 16
+  addr 16 -> 17
+  addr 17 -> 18
+  addr 18 -> 19
+  addr 19 -> 20
+  addr 20 -> 0
+  addr 21 -> 22
+  addr 22 -> 23
+  addr 23 -> 24
+  addr 24 -> 0
+  addr 25 -> 26
+  addr 26 -> 27
+  addr 27 -> 28
+  addr 28 -> 0
+  addr 29 -> 30
+  addr 30 -> 0
+  addr 31 -> 32
+expected ReLU (CPU):
+  addr 0 -> 1
+  addr 1 -> 0
+  addr 2 -> 3
+  addr 3 -> 0
+  addr 4 -> 5
+  addr 5 -> 0
+  addr 6 -> 7
+  addr 7 -> 0
+  addr 8 -> 9
+  addr 9 -> 0
+  addr 10 -> 11
+  addr 11 -> 0
+  addr 12 -> 13
+  addr 13 -> 14
+  addr 14 -> 0
+  addr 15 -> 16
+  addr 16 -> 17
+  addr 17 -> 18
+  addr 18 -> 19
+  addr 19 -> 20
+  addr 20 -> 0
+  addr 21 -> 22
+  addr 22 -> 23
+  addr 23 -> 24
+  addr 24 -> 0
+  addr 25 -> 26
+  addr 26 -> 27
+  addr 27 -> 28
+  addr 28 -> 0
+  addr 29 -> 30
+  addr 30 -> 0
+  addr 31 -> 32
+✅ output matches expected ReLU
+========================
+Zeonica Report Summary
+========================
+test: relu
+log: relu.json.log
+grid: 4x4
+cycles: total=263 active=263 idle=0
+events: total=4250 inst=1506 send=1042 recv=1042 memory=32
+simulation time: wall=0.078s
+throughput: inst/cycle=5.7262 events/cycle=16.1597 inst/s=19286.36
+backpressure: count=0 cycles=0
+stall breakdown: schedule_bubble=0 operand_wait=628 output_blocked=0
+active tiles: 11
+passed: true
+mismatch count: 0
+top hot tiles:
+  1) (2,2) util=99.24% activeCycles=261 totalEvents=680
+  2) (0,2) util=79.47% activeCycles=209 totalEvents=415
+  3) (1,1) util=79.09% activeCycles=208 totalEvents=466
+  4) (1,2) util=67.30% activeCycles=177 totalEvents=676
+  5) (1,0) util=66.92% activeCycles=176 totalEvents=413
+report saved: relu.report.json

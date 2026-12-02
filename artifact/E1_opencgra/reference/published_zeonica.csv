@@ -1,0 +1,11 @@
+kernel,zeonica_raw_cycles,zeonica_aligned_cycles,zeonica_sim_time_s
+relu,263,164,0.04
+fir,166,164,0.024
+axpy,183,84,0.025
+histogram,227,126,0.016
+spmv,128,42,0.067
+gemv,277,177,0.038
+gemm,1196,1193,0.267
+bicg,857,857,0.30
+conv,21009,21009,6.903
+sad,48,,0.007

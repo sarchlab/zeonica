@@ -1,0 +1,15 @@
+{
+  "_comment": "How each Fig. 4 kernel is built and run inside the Zeonica source snapshot. Paths are relative to the snapshot root. Order follows the paper figure.",
+  "kernels": [
+    {"name": "fir",       "pkg": "./test/testbench/fir",       "cwd": "test/testbench/fir",       "env": {}, "report": "test/testbench/fir/fir.report.json",             "trace": "test/testbench/fir/fir.json.log"},
+    {"name": "gemm",      "pkg": "./test/testbench/gemm",      "cwd": "test/testbench/gemm",      "env": {}, "report": "test/testbench/gemm/gemm.report.json",           "trace": "test/testbench/gemm/gemm.json.log"},
+    {"name": "gemv",      "pkg": "./test/testbench/gemv",      "cwd": "test/testbench/gemv",      "env": {}, "report": "test/testbench/gemv/gemv.report.json",           "trace": "test/testbench/gemv/gemv.json.log"},
+    {"name": "axpy",      "pkg": "./test/testbench/axpy",      "cwd": "test/testbench/axpy",      "env": {}, "report": "test/testbench/axpy/axpy.report.json",           "trace": "test/testbench/axpy/axpy.json.log"},
+    {"name": "bicg",      "pkg": "./test/testbench/bicg",      "cwd": ".",                        "env": {"ZEONICA_ARCH_SPEC": "test/testbench/bicg/arch_spec_shared.yaml"},
+                                                                                                             "report": "test/testbench/trace/bicg.report.json",           "trace": "test/testbench/trace/bicg.json.log"},
+    {"name": "spmv",      "pkg": "./test/testbench/spmv",      "cwd": ".",                        "env": {}, "report": "spmv.report.json",                               "trace": "spmv.json.log"},
+    {"name": "relu",      "pkg": "./test/testbench/relu",      "cwd": "test/testbench/relu",      "env": {}, "report": "test/testbench/relu/relu.report.json",           "trace": "test/testbench/relu/relu.json.log"},
+    {"name": "conv",      "pkg": "./test/testbench/conv",      "cwd": ".",                        "env": {}, "report": "test/testbench/trace/conv.report.json",           "trace": "test/testbench/trace/conv.json.log"},
+    {"name": "histogram", "pkg": "./test/testbench/histogram", "cwd": "test/testbench/histogram", "env": {}, "report": "test/testbench/histogram/histogram.report.json", "trace": "test/testbench/histogram/histogram.json.log"}
+  ]
+}

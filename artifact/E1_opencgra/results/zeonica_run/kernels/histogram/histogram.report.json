@@ -1,0 +1,153 @@
+{
+  "testName": "histogram",
+  "logPath": "histogram.json.log",
+  "grid": {
+    "width": 4,
+    "height": 4
+  },
+  "totalCycles": 227,
+  "activeCyclesGlobal": 227,
+  "idleCyclesGlobal": 0,
+  "passed": true,
+  "mismatchCount": 0,
+  "instCount": 816,
+  "sendCount": 262,
+  "recvCount": 262,
+  "memoryCount": 25,
+  "totalEvents": 1516,
+  "wallClockDurationSec": 0.025929068,
+  "instThroughputPerCycle": 3.594713656387665,
+  "eventThroughputPerCycle": 6.6784140969163,
+  "instThroughputPerSec": 31470.47167295022,
+  "backpressureCount": 0,
+  "backpressureCycles": 0,
+  "scheduleBubbleStallCount": 0,
+  "operandWaitStallCount": 151,
+  "outputBlockedStallCount": 0,
+  "activeTileCount": 5,
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "coord": "(0,0)",
+      "activeCycles": 113,
+      "utilizationPct": 49.779735682819386,
+      "instCount": 75,
+      "sendCount": 75,
+      "recvCount": 37,
+      "memoryCount": 0,
+      "totalEvents": 225,
+      "backpressureCount": 0,
+      "scheduleBubbleStallCount": 0,
+      "operandWaitStallCount": 38,
+      "outputBlockedStallCount": 0
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "coord": "(1,0)",
+      "activeCycles": 188,
+      "utilizationPct": 82.81938325991189,
+      "instCount": 188,
+      "sendCount": 75,
+      "recvCount": 75,
+      "memoryCount": 20,
+      "totalEvents": 395,
+      "backpressureCount": 0,
+      "scheduleBubbleStallCount": 0,
+      "operandWaitStallCount": 37,
+      "outputBlockedStallCount": 0
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "coord": "(0,1)",
+      "activeCycles": 184,
+      "utilizationPct": 81.05726872246696,
+      "instCount": 220,
+      "sendCount": 0,
+      "recvCount": 37,
+      "memoryCount": 5,
+      "totalEvents": 262,
+      "backpressureCount": 0,
+      "scheduleBubbleStallCount": 0,
+      "operandWaitStallCount": 0,
+      "outputBlockedStallCount": 0
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "coord": "(1,1)",
+      "activeCycles": 163,
+      "utilizationPct": 71.80616740088105,
+      "instCount": 187,
+      "sendCount": 112,
+      "recvCount": 38,
+      "memoryCount": 0,
+      "totalEvents": 375,
+      "backpressureCount": 0,
+      "scheduleBubbleStallCount": 0,
+      "operandWaitStallCount": 38,
+      "outputBlockedStallCount": 0
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "coord": "(1,2)",
+      "activeCycles": 113,
+      "utilizationPct": 49.779735682819386,
+      "instCount": 146,
+      "sendCount": 0,
+      "recvCount": 75,
+      "memoryCount": 0,
+      "totalEvents": 259,
+      "backpressureCount": 0,
+      "scheduleBubbleStallCount": 0,
+      "operandWaitStallCount": 38,
+      "outputBlockedStallCount": 0
+    }
+  ],
+  "topHotTiles": [
+    {
+      "x": 1,
+      "y": 0,
+      "coord": "(1,0)",
+      "utilizationPct": 82.81938325991189,
+      "activeCycles": 188,
+      "totalEvents": 395
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "coord": "(0,1)",
+      "utilizationPct": 81.05726872246696,
+      "activeCycles": 184,
+      "totalEvents": 262
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "coord": "(1,1)",
+      "utilizationPct": 71.80616740088105,
+      "activeCycles": 163,
+      "totalEvents": 375
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "coord": "(1,2)",
+      "utilizationPct": 49.779735682819386,
+      "activeCycles": 113,
+      "totalEvents": 259
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "coord": "(0,0)",
+      "utilizationPct": 49.779735682819386,
+      "activeCycles": 113,
+      "totalEvents": 225
+    }
+  ],
+  "topBackpressureTiles": []
+}

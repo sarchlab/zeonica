@@ -1,0 +1,11 @@
+results/zeonica_run/src/
+results/zeonica_run/bin/
+results/zeonica_run/kernels/*/*.json.log
+__pycache__/
+
+# The repository root ignores logs and reports; this artifact ships the reports
+# and stdout logs as results, so re-include them here. The traces above stay out.
+!*.log
+!*.report.json
+!*.out
+results/zeonica_run/kernels/*/*.json.log

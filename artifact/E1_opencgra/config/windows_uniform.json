@@ -1,0 +1,7 @@
+{
+  "policy": "uniform",
+  "description": "One rule for every kernel: the aligned window ends one cycle after the last predicate-true STORE or RETURN* operation (the end of useful work). Cycles after it are the quiescence-detection drain or self-retriggering constant/compare chains that do no kernel work.",
+  "expected_mape_pct": 8.54,
+  "default": {"end": "last_true_store_or_return", "offset": 1},
+  "kernels": {}
+}

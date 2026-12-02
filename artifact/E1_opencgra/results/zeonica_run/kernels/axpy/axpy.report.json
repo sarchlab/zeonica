@@ -1,0 +1,153 @@
+{
+  "testName": "axpy",
+  "logPath": "axpy.json.log",
+  "grid": {
+    "width": 4,
+    "height": 4
+  },
+  "totalCycles": 183,
+  "activeCyclesGlobal": 183,
+  "idleCyclesGlobal": 0,
+  "passed": true,
+  "mismatchCount": 0,
+  "instCount": 614,
+  "sendCount": 291,
+  "recvCount": 291,
+  "memoryCount": 32,
+  "totalEvents": 1374,
+  "wallClockDurationSec": 0.024653299,
+  "instThroughputPerCycle": 3.3551912568306013,
+  "eventThroughputPerCycle": 7.508196721311475,
+  "instThroughputPerSec": 24905.388929895347,
+  "backpressureCount": 0,
+  "backpressureCycles": 0,
+  "scheduleBubbleStallCount": 0,
+  "operandWaitStallCount": 146,
+  "outputBlockedStallCount": 0,
+  "activeTileCount": 5,
+  "tiles": [
+    {
+      "x": 2,
+      "y": 1,
+      "coord": "(2,1)",
+      "activeCycles": 123,
+      "utilizationPct": 67.21311475409836,
+      "instCount": 108,
+      "sendCount": 0,
+      "recvCount": 72,
+      "memoryCount": 0,
+      "totalEvents": 216,
+      "backpressureCount": 0,
+      "scheduleBubbleStallCount": 0,
+      "operandWaitStallCount": 36,
+      "outputBlockedStallCount": 0
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "coord": "(2,2)",
+      "activeCycles": 181,
+      "utilizationPct": 98.90710382513662,
+      "instCount": 217,
+      "sendCount": 146,
+      "recvCount": 37,
+      "memoryCount": 0,
+      "totalEvents": 400,
+      "backpressureCount": 0,
+      "scheduleBubbleStallCount": 0,
+      "operandWaitStallCount": 0,
+      "outputBlockedStallCount": 0
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "coord": "(3,2)",
+      "activeCycles": 147,
+      "utilizationPct": 80.32786885245902,
+      "instCount": 109,
+      "sendCount": 73,
+      "recvCount": 37,
+      "memoryCount": 16,
+      "totalEvents": 272,
+      "backpressureCount": 0,
+      "scheduleBubbleStallCount": 0,
+      "operandWaitStallCount": 37,
+      "outputBlockedStallCount": 0
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "coord": "(2,3)",
+      "activeCycles": 124,
+      "utilizationPct": 67.75956284153006,
+      "instCount": 72,
+      "sendCount": 72,
+      "recvCount": 37,
+      "memoryCount": 16,
+      "totalEvents": 234,
+      "backpressureCount": 0,
+      "scheduleBubbleStallCount": 0,
+      "operandWaitStallCount": 37,
+      "outputBlockedStallCount": 0
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "coord": "(3,3)",
+      "activeCycles": 123,
+      "utilizationPct": 67.21311475409836,
+      "instCount": 108,
+      "sendCount": 0,
+      "recvCount": 108,
+      "memoryCount": 0,
+      "totalEvents": 252,
+      "backpressureCount": 0,
+      "scheduleBubbleStallCount": 0,
+      "operandWaitStallCount": 36,
+      "outputBlockedStallCount": 0
+    }
+  ],
+  "topHotTiles": [
+    {
+      "x": 2,
+      "y": 2,
+      "coord": "(2,2)",
+      "utilizationPct": 98.90710382513662,
+      "activeCycles": 181,
+      "totalEvents": 400
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "coord": "(3,2)",
+      "utilizationPct": 80.32786885245902,
+      "activeCycles": 147,
+      "totalEvents": 272
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "coord": "(2,3)",
+      "utilizationPct": 67.75956284153006,
+      "activeCycles": 124,
+      "totalEvents": 234
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "coord": "(3,3)",
+      "utilizationPct": 67.21311475409836,
+      "activeCycles": 123,
+      "totalEvents": 252
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "coord": "(2,1)",
+      "utilizationPct": 67.21311475409836,
+      "activeCycles": 123,
+      "totalEvents": 216
+    }
+  ],
+  "topBackpressureTiles": []
+}

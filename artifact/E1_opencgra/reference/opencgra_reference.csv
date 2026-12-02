@@ -1,0 +1,11 @@
+kernel,opencgra_raw_cycles,opencgra_aligned_cycles,opencgra_sim_time_s
+relu,347,183,171.09
+fir,352,185,168.79
+axpy,292,92,155
+histogram,243,138,113.32
+spmv,753,43,396.09
+gemv,382,199,188.35
+gemm,1731,1363,1057
+bicg,866,866,157.34
+conv,39551,21109,216
+sad,206,deadlock,80.97
