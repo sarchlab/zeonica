@@ -1,4 +1,8 @@
 # Zeonica
+
+> **HPCA 2027 artifact evaluation:** start at [`artifact/README.md`](artifact/README.md)
+> on this branch (`hpca27-ae/main`).
+
 Cycle-accurate CGRA / wafer-scale accelerator simulator with a fast verification toolkit.
 
 ## Overview
