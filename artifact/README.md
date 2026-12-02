@@ -8,10 +8,10 @@ lives on its own branch of https://github.com/sarchlab/zeonica, pinned to a comm
 
 | Experiment | Paper | Branch | Pinned commit | Runtime | Key result |
 |---|---|---|---|---|---|
-| E1: routed-CGRA model vs. OpenCGRA RTL | Fig. 4 | `hpca27-ae/e1-opencgra` | `c0386fc` | about 2 min | Fig. 4a MAPE 7.39% |
-| E2: output-stationary model vs. STONNE | Fig. 5, Fig. 7d | `hpca27-ae/e2-stonne` | `6e0762a` | about 12 min | Fig. 5 MAPE 3.80%; Zeonica/STONNE host-time ratio grows with N |
-| E3: TT-style model vs. TT-Sim | Fig. 6, Table II | `hpca27-ae/e3-tenstorrent` | `2c1cf28` | under 1 min | MAPE 3.28%, max 9.15% |
-| E4: simulation cost | Fig. 7a–c | `hpca27-ae/e4-simcost` | `26b18c1` | about 20 min | time grows with active work, stays flat with idle fabric |
+| E1: routed-CGRA model vs. OpenCGRA RTL | Fig. 4 | `hpca27-ae/e1-opencgra` | `cc8c7f7` | about 2 min | Fig. 4a MAPE 7.39% |
+| E2: output-stationary model vs. STONNE | Fig. 5, Fig. 7d | `hpca27-ae/e2-stonne` | `7b2a496` | about 12 min | Fig. 5 MAPE 3.80%; Zeonica/STONNE host-time ratio grows with N |
+| E3: TT-style model vs. TT-Sim | Fig. 6, Table II | `hpca27-ae/e3-tenstorrent` | `7b37cc8` | under 1 min | MAPE 3.28%, max 9.15% |
+| E4: simulation cost | Fig. 7a–c | `hpca27-ae/e4-simcost` | `a953e6a` | about 20 min | time grows with active work, stays flat with idle fabric |
 
 Every experiment checks its results automatically and ends with `PASS` or `FAIL`.
 Each one also checks that Zeonica's outputs match a CPU or reference-simulator
@@ -40,7 +40,8 @@ and a reference run.
 
 ## Without Docker
 
-Check out an experiment branch and follow its `artifact/<experiment>/README.md`.
+Clone an experiment branch (a full clone, not `--depth 1`) and follow its
+`artifact/<experiment>/README.md`.
 Each experiment is started with `./run_all.sh` in its artifact directory.
 
 - Go 1.25 (tested with go1.25.3) and Python 3 with `matplotlib` and `numpy`.
@@ -70,7 +71,7 @@ Each experiment is started with `./run_all.sh` in its artifact directory.
 - The OpenCGRA RTL (E1) and TT-Sim (E3) are not rerun. Their cycle counts ship as
   reference data in each experiment's `reference/` directory, and Zeonica is
   rerun and compared against them.
-- Host times depend on the machine. For Fig. 4b and Fig. 7, the checks gate on
-  the trend in each panel and report the measured times as information. Every
-  experiment also redraws the paper's figure from the paper's data
-  (`figures/paper/`) next to the figure from the new measurements.
+- Host times depend on the machine. The Fig. 7 checks gate on the trend in each
+  panel; Fig. 4b's measured times are plotted, not checked. Every experiment
+  also redraws the paper's figure from the paper's data (`figures/paper/`) next
+  to the figure from the new measurements.

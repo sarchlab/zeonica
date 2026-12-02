@@ -5,10 +5,10 @@ https://github.com/sarchlab/zeonica, pinned to a commit:
 
 | Experiment | Paper | Branch | Pinned commit | Runtime |
 |---|---|---|---|---|
-| E1: Zeonica vs. OpenCGRA RTL | Fig. 4 | `hpca27-ae/e1-opencgra` | `c0386fc` | about 2 min |
-| E2: Zeonica vs. STONNE | Fig. 5, Fig. 7d | `hpca27-ae/e2-stonne` | `6e0762a` | about 12 min |
-| E3: Zeonica TT/Wormhole model vs. TT-Sim | Fig. 6, Table II | `hpca27-ae/e3-tenstorrent` | `2c1cf28` | under 1 min |
-| E4: simulation cost | Fig. 7a–c | `hpca27-ae/e4-simcost` | `26b18c1` | about 20 min |
+| E1: Zeonica vs. OpenCGRA RTL | Fig. 4 | `hpca27-ae/e1-opencgra` | `cc8c7f7` | about 2 min |
+| E2: Zeonica vs. STONNE | Fig. 5, Fig. 7d | `hpca27-ae/e2-stonne` | `7b2a496` | about 12 min |
+| E3: Zeonica TT/Wormhole model vs. TT-Sim | Fig. 6, Table II | `hpca27-ae/e3-tenstorrent` | `7b37cc8` | under 1 min |
+| E4: simulation cost | Fig. 7a–c | `hpca27-ae/e4-simcost` | `a953e6a` | about 20 min |
 
 The experiment instructions are in each branch's `artifact/<experiment>/README.md`.
 
@@ -72,21 +72,21 @@ the container then exits 0.
   with N, from milliseconds to about three minutes; Fig. 7b stays flat as the
   idle fabric grows.
 
-Host times depend on the machine. For Fig. 4b and Fig. 7 only the shape is
-checked; the exact times and ratios are reported as information.
+Host times depend on the machine. For Fig. 7 only the shape is checked, and
+Fig. 4b's measured times are plotted, not checked.
 
 ## Reference run
 
 Built and run on 2026-12-02 on a 128-core x86-64 host (Linux 5.15) with
-rootless Docker 29.1.2, using `--network none`. `run_ae all` took 38 min 44 s
+rootless Docker 29.1.2, using `--network none`. `run_ae all` took 38 min 34 s
 and ended with `run_ae (all): PASS`.
 
 | Experiment | Result |
 |---|---|
 | E3 | MAPE 3.2802%, freeze check PASS |
 | E1 | Fig. 4a MAPE 7.39%, PASS |
-| E2 | Fig. 5 MAPE 3.7955%; Fig. 7d ratio 0.35x to 25.17x, growing with N |
-| E4 | cycles and events identical; N=4 4.48 ms, N=128 193.7 s; Fig. 7b max/min 1.48 |
+| E2 | Fig. 5 MAPE 3.7955%; Fig. 7d ratio 0.44x to 26.00x, growing with N |
+| E4 | cycles and events identical; N=4 4.74 ms, N=128 191.1 s; Fig. 7b max/min 1.49 |
 
 In E2 the STONNE statistics files built inside the image are byte-identical to
 the historical sweep (INFO check), so the container's g++ 11.4 build matches.

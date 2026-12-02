@@ -27,6 +27,7 @@ run_one() {  # name dir [env...]
   (cd "$dir" && env "$@" ./run_all.sh "${ARGS[@]}")
   local rc=$?
   if [[ -d /out ]]; then
+    rm -rf "/out/$name"
     mkdir -p "/out/$name"
     cp -r "$dir/results" "$dir/figures" "/out/$name/"
     rm -rf "/out/$name/results/zeonica_run/src" "/out/$name/results/zeonica_run/bin" \
