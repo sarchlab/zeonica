@@ -3,13 +3,15 @@
 This branch is the entry point for the artifact evaluation of the HPCA 2027 paper
 on Zeonica. It holds the Docker setup that runs every experiment; each experiment
 lives on its own branch of https://github.com/sarchlab/zeonica, pinned to a commit.
+A source snapshot of all five branches is archived at
+https://doi.org/10.5281/zenodo.24769208.
 
 ## What the artifact reproduces
 
 | Experiment | Paper | Branch | Pinned commit | Runtime | Key result |
 |---|---|---|---|---|---|
 | E1: routed-CGRA model vs. OpenCGRA RTL | Fig. 4 | `hpca27-ae/e1-opencgra` | `cc8c7f7` | about 2 min | Fig. 4a MAPE 7.39% |
-| E2: output-stationary model vs. STONNE | Fig. 5, Fig. 7d | `hpca27-ae/e2-stonne` | `7b2a496` | about 12 min | Fig. 5 MAPE 3.80%; Zeonica/STONNE host-time ratio grows with N |
+| E2: output-stationary model vs. STONNE | Fig. 5, Fig. 7d | `hpca27-ae/e2-stonne` | `7b2a496` | about 15 min | Fig. 5 MAPE 3.80%; Zeonica/STONNE host-time ratio grows with N |
 | E3: TT-style model vs. TT-Sim | Fig. 6, Table II | `hpca27-ae/e3-tenstorrent` | `7b37cc8` | under 1 min | MAPE 3.28%, max 9.15% |
 | E4: simulation cost | Fig. 7a–c | `hpca27-ae/e4-simcost` | `a953e6a` | about 20 min | time grows with active work, stays flat with idle fabric |
 
@@ -19,15 +21,24 @@ result.
 
 ## Quick start (Docker, recommended)
 
+Pull the prebuilt image from Docker Hub and give it the short name used below:
+
+```bash
+docker pull n0thingnoob/zeonica-hpca27-ae:hpca27
+docker tag n0thingnoob/zeonica-hpca27-ae:hpca27 zeonica-hpca27-ae
+docker run --rm -v "$PWD/out:/out" zeonica-hpca27-ae
+```
+
+Or build the same image from this branch instead of pulling it:
+
 ```bash
 git clone -b hpca27-ae/main https://github.com/sarchlab/zeonica.git zeonica-ae
 cd zeonica-ae/artifact/docker
 docker build -t zeonica-hpca27-ae .
-docker run --rm -v "$PWD/out:/out" zeonica-hpca27-ae
 ```
 
-- The build needs network access (it clones the four experiment branches and
-  STONNE, and downloads Go modules); the runs do not.
+- Pulling or building needs network access (the build clones the four
+  experiment branches and STONNE, and downloads Go modules); the runs do not.
 - `docker run` runs all four experiments, about 40 minutes in total, and its last
   line is `run_ae (all): PASS`.
 - Results and figures are copied to `out/<experiment>/`.

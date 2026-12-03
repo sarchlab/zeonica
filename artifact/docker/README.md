@@ -6,7 +6,7 @@ https://github.com/sarchlab/zeonica, pinned to a commit:
 | Experiment | Paper | Branch | Pinned commit | Runtime |
 |---|---|---|---|---|
 | E1: Zeonica vs. OpenCGRA RTL | Fig. 4 | `hpca27-ae/e1-opencgra` | `cc8c7f7` | about 2 min |
-| E2: Zeonica vs. STONNE | Fig. 5, Fig. 7d | `hpca27-ae/e2-stonne` | `7b2a496` | about 12 min |
+| E2: Zeonica vs. STONNE | Fig. 5, Fig. 7d | `hpca27-ae/e2-stonne` | `7b2a496` | about 15 min |
 | E3: Zeonica TT/Wormhole model vs. TT-Sim | Fig. 6, Table II | `hpca27-ae/e3-tenstorrent` | `7b37cc8` | under 1 min |
 | E4: simulation cost | Fig. 7a–c | `hpca27-ae/e4-simcost` | `a953e6a` | about 20 min |
 
@@ -27,9 +27,16 @@ The experiment instructions are in each branch's `artifact/<experiment>/README.m
 TT-Sim and the OpenCGRA RTL are not in the image. Reference simulators are not
 rerun; their values ship as reference data in each experiment's `reference/`.
 
-## Build
+## Pull or build
 
-From this directory (`artifact/docker` of the `hpca27-ae/main` branch):
+The image is on Docker Hub:
+
+```bash
+docker pull n0thingnoob/zeonica-hpca27-ae:hpca27
+docker tag n0thingnoob/zeonica-hpca27-ae:hpca27 zeonica-hpca27-ae
+```
+
+To build it instead, from this directory (`artifact/docker` of the `hpca27-ae/main` branch):
 
 ```bash
 docker build -t zeonica-hpca27-ae .
