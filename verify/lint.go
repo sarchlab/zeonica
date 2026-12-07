@@ -641,7 +641,8 @@ func checkPredicateConstraints(
 					} else {
 						writeRegisterDsts(op, regPred, predFalseMask)
 					}
-				case "MOV", "DATA_MOV", "CTRL_MOV", "SEXT", "ZEXT", "CAST_FPTOSI", "NOT", "LOAD":
+				case "MOV", "DATA_MOV", "CTRL_MOV", "SEXT", "ZEXT", "CAST_TRUNC",
+					"CAST_FPTOSI", "NOT", "LOAD":
 					if len(op.SrcOperands.Operands) == 0 {
 						writeRegisterDsts(op, regPred, predUnknownMask)
 						continue

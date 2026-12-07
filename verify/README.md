@@ -141,8 +141,8 @@ report.SaveReportToFile("output.txt")   // File output
 ### Control Flow (5 opcodes)
 `PHI`, `PHI_CONST`, `GPRED`, `GRANT_ONCE`, `CONSTANT`
 
-### Type Conversion (3 opcodes)
-`SEXT`, `ZEXT`, `CAST_FPTOSI`
+### Type Conversion (4 opcodes)
+`SEXT`, `ZEXT`, `CAST_TRUNC`, `CAST_FPTOSI`
 
 ### Fusion (1 opcode)
 `FMUL_FADD` (fused multiply-add)
