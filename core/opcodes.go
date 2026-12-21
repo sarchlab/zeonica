@@ -26,7 +26,7 @@ func (i instEmulator) scalarOpcodeFuncs() map[string]opcodeFunc {
 		"PHI_CONST":  i.runPhiConst, // backward compatibility
 		"SEXT":       i.runMov,      // identity operation by now
 		"ZEXT":       i.runMov,      // identity operation by now
-		"CAST_TRUNC": i.runMov,      // scalar data path is uint32, so truncation is identity
+		"CAST_TRUNC": i.runMov,      // identity operation by now
 
 		"FADD": i.runFAdd, // FADDI
 		"FSUB": i.runFSub,

@@ -615,3 +615,55 @@ func TestRunLintPredicatePhiSteadyStateAfterWarmupStillDetected(t *testing.T) {
 		t.Fatalf("expected definite PHI predicate issue after warmup, got: %+v", issues)
 	}
 }
+
+func TestFunctionalSimulatorCastTrunc(t *testing.T) {
+	arch := &ArchInfo{
+		Rows:         2,
+		Columns:      2,
+		Topology:     "mesh",
+		HopLatency:   1,
+		MemCapacity:  1024,
+		CtrlMemItems: 256,
+	}
+
+	prog := core.Program{
+		EntryBlocks: []core.EntryBlock{
+			{
+				InstructionGroups: []core.InstructionGroup{
+					{
+						Operations: []core.Operation{
+							{
+								OpCode:      "MOV",
+								SrcOperands: core.OperandList{Operands: []core.Operand{{Impl: "#42"}}},
+								DstOperands: core.OperandList{Operands: []core.Operand{{Impl: "$0"}}},
+							},
+						},
+					},
+					{
+						Operations: []core.Operation{
+							{
+								OpCode:      "CAST_TRUNC",
+								SrcOperands: core.OperandList{Operands: []core.Operand{{Impl: "$0"}}},
+								DstOperands: core.OperandList{Operands: []core.Operand{{Impl: "$1"}}},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	programs := map[string]core.Program{"(0, 0)": prog}
+	if issues := RunLint(programs, arch); len(issues) != 0 {
+		t.Fatalf("expected no lint issues for CAST_TRUNC, got: %+v", issues)
+	}
+
+	fs := NewFunctionalSimulator(programs, arch)
+	if err := fs.Run(10); err != nil {
+		t.Fatalf("functional simulator failed: %v", err)
+	}
+	got := fs.peStates[0][0].ReadReg(1)
+	if got.First() != 42 || !got.Pred {
+		t.Fatalf("CAST_TRUNC funcsim mismatch: got (%d, pred=%v), want (42, pred=true)", got.First(), got.Pred)
+	}
+}

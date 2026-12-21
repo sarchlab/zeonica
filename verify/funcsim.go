@@ -149,7 +149,7 @@ func (fs *FunctionalSimulator) isOperandReady(x, y int, operand *core.Operand) b
 //nolint:gocyclo
 func (fs *FunctionalSimulator) executeOp(x, y int, op *core.Operation) {
 	switch strings.ToUpper(op.OpCode) {
-	case "MOV", "CAST_TRUNC":
+	case "MOV":
 		fs.runMov(x, y, op)
 	case "DATA_MOV", "CTRL_MOV":
 		fs.runMov(x, y, op)
@@ -199,6 +199,8 @@ func (fs *FunctionalSimulator) executeOp(x, y int, op *core.Operation) {
 		fs.runSext(x, y, op)
 	case "ZEXT":
 		fs.runZext(x, y, op)
+	case "CAST_TRUNC":
+		fs.runCastTrunc(x, y, op)
 	case "CAST_FPTOSI":
 		fs.runCastFptoSi(x, y, op)
 	case "FMUL_FADD":
@@ -682,6 +684,19 @@ func (fs *FunctionalSimulator) runSext(x, y int, op *core.Operation) {
 // runZext implements ZEXT (Zero Extend)
 // For now, pass-through since we work with 32-bit values
 func (fs *FunctionalSimulator) runZext(x, y int, op *core.Operation) {
+	if len(op.SrcOperands.Operands) == 0 || len(op.DstOperands.Operands) == 0 {
+		return
+	}
+
+	src := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
+
+	dst := &op.DstOperands.Operands[0]
+	fs.writeOperand(x, y, dst, src)
+}
+
+// runCastTrunc implements CAST_TRUNC (Integer Truncate)
+// For now, pass-through since we work with 32-bit values
+func (fs *FunctionalSimulator) runCastTrunc(x, y int, op *core.Operation) {
 	if len(op.SrcOperands.Operands) == 0 || len(op.DstOperands.Operands) == 0 {
 		return
 	}

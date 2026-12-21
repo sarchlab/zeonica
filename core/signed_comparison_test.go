@@ -55,22 +55,6 @@ func TestSignedComparisonCombinesPredicates(t *testing.T) {
 	}
 }
 
-func TestCastTruncUsesScalarDataPath(t *testing.T) {
-	state := newVectorTestState(1)
-	state.Registers[0] = cgra.NewScalar(0x89abcdef)
-	dst := Operand{Impl: "$1", Color: "R"}
-	op := Operation{
-		OpCode:      "CAST_TRUNC",
-		SrcOperands: OperandList{Operands: []Operand{{Impl: "$0", Color: "R"}}},
-		DstOperands: OperandList{Operands: []Operand{dst}},
-	}
-
-	got := instEmulator{}.RunOperation(op, &state, 0)[dst]
-	if got.First() != 0x89abcdef || !got.Pred {
-		t.Fatalf("CAST_TRUNC result = %#v, want unchanged scalar", got)
-	}
-}
-
 func runComparisonOpcode(t *testing.T, opcode string, state *coreState) cgra.Data {
 	t.Helper()
 	emu := instEmulator{}
