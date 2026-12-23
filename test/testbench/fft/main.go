@@ -33,7 +33,7 @@ type fftValue struct {
 //
 // The kernel is validated against the source-level fft_int.c semantics using
 // shared memory and non-overlapping argument bases:
-// arg0=data_real@0, arg1=data_imag@256, arg2=coef_real@512, arg3=coef_imag@768.
+// ptr0=data_real@0, ptr1=data_imag@256, ptr2=coef_real@512, ptr3=coef_imag@768.
 //
 //nolint:gocyclo,funlen
 func Fft(rt *runtimecfg.Runtime) int {
@@ -189,13 +189,16 @@ func uint32Bytes(value uint32) []byte {
 	return []byte{byte(value >> 24), byte(value >> 16), byte(value >> 8), byte(value)}
 }
 
+// gepArgReplacements maps the array arguments of the kernel to their base addresses.
+// Neura writes the address of an array as ptrN. Before coredac/neura#394 it wrote argN.
 func gepArgReplacements() map[string]string {
-	return map[string]string{
-		"arg0": fmt.Sprintf("#%d", dataRealBase),
-		"arg1": fmt.Sprintf("#%d", dataImagBase),
-		"arg2": fmt.Sprintf("#%d", coefRealBase),
-		"arg3": fmt.Sprintf("#%d", coefImagBase),
+	repl := make(map[string]string)
+	for i, base := range []int{dataRealBase, dataImagBase, coefRealBase, coefImagBase} {
+		value := fmt.Sprintf("#%d", base)
+		repl[fmt.Sprintf("ptr%d", i)] = value
+		repl[fmt.Sprintf("arg%d", i)] = value
 	}
+	return repl
 }
 
 func resolveProgramYAMLWithGEPArgs(programPath string) (resolved string, cleanup func()) {

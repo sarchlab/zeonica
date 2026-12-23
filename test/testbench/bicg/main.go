@@ -43,11 +43,11 @@ func makeBytesFromUint32(data uint32) []byte {
 //
 // Arg bindings (set in YAML as immediates):
 //
-//	arg0 = #0  (A base in tile (0,2))
-//	arg1 = #256  (p base in tile (1,0))
-//	arg2 = #0  (r base in tile (0,1))
-//	arg3 = #264  (s base in tile (1,0), after p)
-//	arg4 = #0  (q base in tile (0,3))
+//	ptr0 = #0  (A base in tile (0,2))
+//	ptr1 = #256  (p base in tile (1,0))
+//	ptr2 = #0  (r base in tile (0,1))
+//	ptr3 = #264  (s base in tile (1,0), after p)
+//	ptr4 = #0  (q base in tile (0,3))
 //
 //nolint:gocyclo,funlen
 func BiCG(rt *runtimecfg.Runtime) int {
@@ -83,11 +83,11 @@ func BiCG(rt *runtimecfg.Runtime) int {
 		N         = 8  // outer dimension
 		RowStride = 32 // A row stride (SHL #5)
 	)
-	baseA := 0   // arg0: A base in tile (0,2)
-	baseP := 256 // arg1: p base in tile (1,0)
-	baseR := 0   // arg2: r base in tile (0,1)
-	baseS := 264 // arg3: s base in tile (1,0)
-	baseQ := 0   // arg4: q base in tile (0,3)
+	baseA := 0   // ptr0: A base in tile (0,2)
+	baseP := 256 // ptr1: p base in tile (1,0)
+	baseR := 0   // ptr2: r base in tile (0,1)
+	baseS := 264 // ptr3: s base in tile (1,0)
+	baseQ := 0   // ptr4: q base in tile (0,3)
 
 	// Initialize input data.
 	dataA := make([]int32, N*M)
