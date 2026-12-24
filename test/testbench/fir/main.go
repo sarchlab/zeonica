@@ -72,7 +72,7 @@ func Fir(rt *runtimecfg.Runtime) int {
 	}
 
 	// From tmp-generated-instructions.yaml:
-	// LOAD (arg0/input) on tile (2,1); LOAD (arg2/coeff) on tile (3,2).
+	// LOAD (ptr0/input) on tile (2,1); LOAD (ptr2/coeff) on tile (3,2).
 	inputTile := [2]int{2, 1}
 	coeffTile := [2]int{3, 2}
 

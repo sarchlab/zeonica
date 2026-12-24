@@ -16,7 +16,7 @@ PE(1,0):
   PHI_START, [WEST, RED], [$0] -> [$0], [NORTH, RED] (t=1, inv_iters=0)
 } (idx_per_ii=1)
 {
-  GEP, [arg0], [$0] -> [$0] (t=2, inv_iters=0)
+  GEP, [ptr0], [$0] -> [$0] (t=2, inv_iters=0)
 } (idx_per_ii=2)
 {
   LOAD, [$0] -> [$0] (t=3, inv_iters=0)
@@ -33,7 +33,7 @@ PE(0,1):
   SEXT, [$0] -> [$0] (t=7, inv_iters=1)
 } (idx_per_ii=1)
 {
-  GEP, [arg1], [$0] -> [$0], [$1] (t=8, inv_iters=1)
+  GEP, [ptr1], [$0] -> [$0], [$1] (t=8, inv_iters=1)
 } (idx_per_ii=2)
 {
   LOAD, [$0] -> [$0] (t=9, inv_iters=1)

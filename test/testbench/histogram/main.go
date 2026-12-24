@@ -61,27 +61,26 @@ type histogramYAMLOperand struct {
 	Color   string `yaml:"color"`
 }
 
-// gepArgReplacements maps LLVM-style kernel parameters to immediates for GEP.
+// gepArgReplacements maps the array arguments of the kernel to immediates for GEP.
+// Neura writes the address of an array as ptrN. Before coredac/neura#394 it wrote argN.
 //
 // Matches histogram_int.cpp:
 //
 //	void kernel(int input[], int histogram[])
 //
-// arg0 — base of input[] (input_data); testbench preloads at tile (3,2) starting offset 0.
-// arg1 — base of histogram[]; preloads at tile (2,1) starting offset 0.
+// ptr0 — base of input[] (input_data); testbench preloads at tile (3,2) starting offset 0.
+// ptr1 — base of histogram[]; preloads at tile (2,1) starting offset 0.
 //
 // Override with ZEONICA_GEP_ARG0 / ZEONICA_GEP_ARG1 (e.g. "0" or "#0").
 func gepArgReplacements() map[string]string {
 	m := make(map[string]string)
-	if v := strings.TrimSpace(os.Getenv("ZEONICA_GEP_ARG0")); v != "" {
-		m["arg0"] = normalizeImmediateYAMLOperand(v)
-	} else {
-		m["arg0"] = "#0"
-	}
-	if v := strings.TrimSpace(os.Getenv("ZEONICA_GEP_ARG1")); v != "" {
-		m["arg1"] = normalizeImmediateYAMLOperand(v)
-	} else {
-		m["arg1"] = "#0"
+	for i := 0; i < 2; i++ {
+		value := "#0"
+		if v := strings.TrimSpace(os.Getenv(fmt.Sprintf("ZEONICA_GEP_ARG%d", i))); v != "" {
+			value = normalizeImmediateYAMLOperand(v)
+		}
+		m[fmt.Sprintf("ptr%d", i)] = value
+		m[fmt.Sprintf("arg%d", i)] = value
 	}
 	return m
 }
@@ -94,7 +93,7 @@ func normalizeImmediateYAMLOperand(s string) string {
 	return "#" + s
 }
 
-// patchGEPArgOperands replaces arg0/arg1 in GEP source operands with immediates.
+// patchGEPArgOperands replaces ptr0/ptr1 in GEP source operands with immediates.
 // Zeonica's readOperand only accepts $reg, ports, or numeric immediates — not symbolic args.
 func patchGEPArgOperands(root *histogramYAMLRoot, repl map[string]string) bool {
 	changed := false

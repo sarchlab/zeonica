@@ -18,14 +18,14 @@ import (
 //
 // Memory layout (from compiled YAML):
 //   - Tile (1,0): matrix A with row stride 16 (SHL #4).
-//     A[i][j] at address arg0 + i*16 + j.
-//   - Tile (2,0): vector x at arg1+j, output y at arg2+i.
+//     A[i][j] at address ptr0 + i*16 + j.
+//   - Tile (2,0): vector x at ptr1+j, output y at ptr2+i.
 //
 // Arg bindings (set in YAML as immediates):
 //
-//	arg0 = #0  (A base in tile (1,0))
-//	arg1 = #0  (x base in tile (2,0))
-//	arg2 = #4  (y base in tile (2,0), after x)
+//	ptr0 = #0  (A base in tile (1,0))
+//	ptr1 = #0  (x base in tile (2,0))
+//	ptr2 = #4  (y base in tile (2,0), after x)
 //
 //nolint:gocyclo,funlen
 func Gemv(rt *runtimecfg.Runtime) int {
@@ -58,9 +58,9 @@ func Gemv(rt *runtimecfg.Runtime) int {
 	const (
 		N        = 4 // matrix/vector dimension
 		RowShift = 2 // SHL amount in YAML
-		BaseA    = 0 // arg0: A base in tile (1,0)
-		BaseX    = 0 // arg1: x base in tile (2,0)
-		BaseY    = 4 // arg2: y base in tile (2,0)
+		BaseA    = 0 // ptr0: A base in tile (1,0)
+		BaseX    = 0 // ptr1: x base in tile (2,0)
+		BaseY    = 4 // ptr2: y base in tile (2,0)
 	)
 
 	rowStride := 1 << RowShift // 16
