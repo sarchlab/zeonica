@@ -67,10 +67,13 @@ func TestBranchForKernel(t *testing.T) {
 
 func TestBranchForCycles(t *testing.T) {
 	kerneltest.Run(t, kerneltest.Case{
-		Name:       "branch_for",
-		ArchSpec:   kerneltest.DefaultArchSpec,
-		Program:    "tmp-generated-instructions.yaml",
-		Kernel:     BranchFor,
-		WantCycles: 45,
+		Name:     "branch_for",
+		ArchSpec: kerneltest.DefaultArchSpec,
+		Program:  "tmp-generated-instructions.yaml",
+		Kernel:   BranchFor,
+		WantCycles: map[string]int64{
+			kerneltest.InOrder: 45,
+			kerneltest.Elastic: 46,
+		},
 	})
 }

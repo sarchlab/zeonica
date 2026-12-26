@@ -15,10 +15,12 @@ func TestFft(t *testing.T) {
 	}
 
 	kerneltest.Run(t, kerneltest.Case{
-		Name:       "fft",
-		ArchSpec:   "arch_spec.yaml",
-		Program:    programPath,
-		Kernel:     Fft,
-		WantCycles: 42126,
+		Name:     "fft",
+		ArchSpec: "arch_spec.yaml",
+		Program:  programPath,
+		Kernel:   Fft,
+		WantCycles: map[string]int64{
+			kerneltest.InOrder: 42126,
+		},
 	})
 }

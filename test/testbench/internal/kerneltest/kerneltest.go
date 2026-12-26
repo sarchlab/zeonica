@@ -46,14 +46,33 @@ type Case struct {
 	Env map[string]string
 	// Kernel runs the testbench and returns the number of wrong outputs.
 	Kernel func(rt *runtimecfg.Runtime) int
-	// WantCycles is the golden totalCycles of the generated report. Update it
-	// only when a timing change is intended, and explain the change in the
-	// commit message.
-	WantCycles int64
+	// WantCycles maps each execution policy to run to the golden totalCycles of
+	// the generated report. Update a value only when a timing change is intended,
+	// and explain the change in the commit message.
+	WantCycles map[string]int64
 }
 
-// Run executes the kernel and checks its output and cycle count.
+// Execution policies for Case.WantCycles. Most kernels cannot run under
+// StrictTimed: it panics when an operation misses its scheduled step.
+const (
+	InOrder     = core.ExecutionPolicyInOrderDataflow
+	Elastic     = core.ExecutionPolicyElasticScheduled
+	StrictTimed = core.ExecutionPolicyStrictTimed
+)
+
+// Run executes the kernel under each policy and checks its output and cycle
+// count.
 func Run(t *testing.T, c Case) {
+	t.Helper()
+
+	for policy, wantCycles := range c.WantCycles {
+		t.Run(policy, func(t *testing.T) {
+			runPolicy(t, c, policy, wantCycles)
+		})
+	}
+}
+
+func runPolicy(t *testing.T, c Case, policy string, wantCycles int64) {
 	t.Helper()
 
 	IsolateEnv(t)
@@ -62,11 +81,7 @@ func Run(t *testing.T, c Case) {
 		t.Setenv(name, value)
 	}
 
-	rt, err := runtimecfg.LoadRuntime(absPath(t, c.ArchSpec), c.Name)
-	if err != nil {
-		t.Fatalf("load runtime: %v", err)
-	}
-	rt.Config.LogPath = filepath.Join(t.TempDir(), c.Name+".json.log")
+	rt := loadRuntime(t, c, policy)
 
 	traceLog, err := rt.InitTraceLogger(core.LevelTrace)
 	if err != nil {
@@ -86,7 +101,29 @@ func Run(t *testing.T, c Case) {
 	if mismatch != 0 {
 		t.Errorf("%s: %d wrong outputs", c.Name, mismatch)
 	}
-	CheckCycles(t, c.Name, result.TotalCycles, c.WantCycles)
+	CheckCycles(t, c.Name, result.TotalCycles, wantCycles)
+}
+
+func loadRuntime(t *testing.T, c Case, policy string) *runtimecfg.Runtime {
+	t.Helper()
+
+	specPath := absPath(t, c.ArchSpec)
+	spec, err := runtimecfg.Load(specPath)
+	if err != nil {
+		t.Fatalf("load arch spec: %v", err)
+	}
+	spec.Simulator.ExecutionPolicy = policy
+	cfg, err := runtimecfg.ResolveWithSpecPath(spec, specPath, c.Name)
+	if err != nil {
+		t.Fatalf("resolve runtime config: %v", err)
+	}
+	cfg.LogPath = filepath.Join(t.TempDir(), c.Name+".json.log")
+
+	rt, err := runtimecfg.BuildRuntime(cfg, nil)
+	if err != nil {
+		t.Fatalf("build runtime: %v", err)
+	}
+	return rt
 }
 
 // CheckCycles compares a cycle count with its golden value.

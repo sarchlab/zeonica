@@ -8,10 +8,13 @@ import (
 
 func TestGemm(t *testing.T) {
 	kerneltest.Run(t, kerneltest.Case{
-		Name:       "gemm",
-		ArchSpec:   kerneltest.DefaultArchSpec,
-		Program:    "gemm.yaml",
-		Kernel:     Gemm,
-		WantCycles: 1195,
+		Name:     "gemm",
+		ArchSpec: kerneltest.DefaultArchSpec,
+		Program:  "gemm.yaml",
+		Kernel:   Gemm,
+		WantCycles: map[string]int64{
+			kerneltest.InOrder: 1195,
+			kerneltest.Elastic: 2269,
+		},
 	})
 }

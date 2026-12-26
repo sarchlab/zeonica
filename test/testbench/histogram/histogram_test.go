@@ -8,11 +8,14 @@ import (
 
 func TestHistogram(t *testing.T) {
 	kerneltest.Run(t, kerneltest.Case{
-		Name:       "histogram",
-		ArchSpec:   kerneltest.DefaultArchSpec,
-		Program:    "tmp-generated-instructions.yaml",
-		Env:        map[string]string{"ZEONICA_RAND_SEED": "1"},
-		Kernel:     Histogram,
-		WantCycles: 227,
+		Name:     "histogram",
+		ArchSpec: kerneltest.DefaultArchSpec,
+		Program:  "tmp-generated-instructions.yaml",
+		Env:      map[string]string{"ZEONICA_RAND_SEED": "1"},
+		Kernel:   Histogram,
+		WantCycles: map[string]int64{
+			kerneltest.InOrder: 227,
+			kerneltest.Elastic: 227,
+		},
 	})
 }
