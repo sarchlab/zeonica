@@ -2037,21 +2037,32 @@ func (i instEmulator) readOperand(operand Operand, state *coreState) (value cgra
 			//fmt.Println("state.RecvBufHead[", i.getColorIndex(operand.Color), "][", i.getDirecIndex(operand.Impl), "]:", value)
 			//fmt.Println("[ReadOperand] read", value, "from port", operand.Impl, ":", value, "@(", state.TileX, ",", state.TileY, ")")
 		} else {
-			// try to convert into int
-			operand.Impl = strings.TrimPrefix(operand.Impl, "#")
-			num, err := strconv.Atoi(operand.Impl)
-			if err == nil {
-				value = cgra.NewScalar(uint32(num))
-			} else {
-				if immediate, err := strconv.ParseUint(operand.Impl, 0, 32); err == nil {
-					value = cgra.NewScalar(uint32(immediate))
-				} else {
-					panic(fmt.Sprintf("Invalid operand %v in readOperand; at PC %d, (%d, %d)", operand, state.PCInBlock, state.TileX, state.TileY))
-				}
+			immediate, err := ParseImmediate(operand.Impl)
+			if err != nil {
+				panic(fmt.Sprintf("Invalid operand %v in readOperand; at PC %d, (%d, %d)", operand, state.PCInBlock, state.TileX, state.TileY))
 			}
+			value = cgra.NewScalar(immediate)
 		}
 	}
 	return value
+}
+
+// ParseImmediate converts an immediate operand, with or without its leading #,
+// to a 32-bit word. Integers may be negative or have a base prefix such as 0x.
+// Anything else that parses as a number, such as 0.25, becomes a float32.
+func ParseImmediate(text string) (uint32, error) {
+	text = strings.TrimPrefix(text, "#")
+	if num, err := strconv.Atoi(text); err == nil {
+		return uint32(num), nil
+	}
+	if num, err := strconv.ParseUint(text, 0, 32); err == nil {
+		return uint32(num), nil
+	}
+	num, err := strconv.ParseFloat(text, 32)
+	if err != nil {
+		return 0, fmt.Errorf("invalid immediate %q: %w", text, err)
+	}
+	return math.Float32bits(float32(num)), nil
 }
 
 func (i instEmulator) writeOperand(operand Operand, value cgra.Data, state *coreState) {
@@ -3146,6 +3157,26 @@ func (i instEmulator) runFSub(inst Operation, state *coreState) map[Operand]cgra
 	}
 	Trace("Inst", "Time", state.CurrentTime, "OpCode", inst.OpCode, "ID", inst.ID, "X", state.TileX, "Y", state.TileY, "Pred", finalPred)
 	// elect no next PC
+	return results
+}
+
+// runFMulFAdd implements FMUL_FADD: dst = src0 * src1 + src2 on float32, valid
+// only if all three operands are. The product is rounded before the addition.
+func (i instEmulator) runFMulFAdd(inst Operation, state *coreState) map[Operand]cgra.Data {
+	src0 := i.readOperand(inst.SrcOperands.Operands[0], state)
+	src1 := i.readOperand(inst.SrcOperands.Operands[1], state)
+	src2 := i.readOperand(inst.SrcOperands.Operands[2], state)
+
+	// The conversion stops the Go compiler from fusing the two operations.
+	product := float32(uint2Float(src0.First()) * uint2Float(src1.First()))
+	dstVal := float2Uint(product + uint2Float(src2.First()))
+	finalPred := src0.Pred && src1.Pred && src2.Pred
+
+	results := make(map[Operand]cgra.Data)
+	for _, dst := range inst.DstOperands.Operands {
+		results[dst] = cgra.NewScalarWithPred(dstVal, finalPred)
+	}
+	Trace("Inst", "Time", state.CurrentTime, "OpCode", inst.OpCode, "ID", inst.ID, "X", state.TileX, "Y", state.TileY, "Pred", finalPred)
 	return results
 }
 
