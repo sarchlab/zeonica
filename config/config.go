@@ -40,6 +40,7 @@ type DeviceBuilder struct {
 	enableVectorPE         bool
 	vectorLanes            int
 	gepStride              int
+	exitDelay              *int
 }
 
 // type portFactory interface {
@@ -126,6 +127,13 @@ func (d DeviceBuilder) WithStrictTimingConfig(maxSlip int64, failOnViolation boo
 func (d DeviceBuilder) WithCorePortBufferDepth(incoming, outgoing int) DeviceBuilder {
 	d.corePortIncomingCap = incoming
 	d.corePortOutgoingCap = outgoing
+	return d
+}
+
+// WithExitDelay sets how many cycles the program keeps running after RETURN. A
+// nil delay keeps the per-opcode defaults of the core.
+func (d DeviceBuilder) WithExitDelay(cycles *int) DeviceBuilder {
+	d.exitDelay = cycles
 	return d
 }
 
@@ -305,7 +313,7 @@ func (d DeviceBuilder) createTiles(
 		for x := 0; x < d.width; x++ {
 			tile := &tile{}
 			coreName := fmt.Sprintf("%s.Tile[%d][%d].Core", name, y, x)
-			tile.Core = core.Builder{}.
+			builder := core.Builder{}.
 				WithEngine(d.engine).
 				WithFreq(d.freq).
 				WithExitAddr(&exit).
@@ -322,8 +330,11 @@ func (d DeviceBuilder) createTiles(
 				WithVectorConfig(d.enableVectorPE, d.vectorLanes).
 				WithBlockingMemoryOps(d.memoryMode == "shared").
 				WithSharedMemoryBase(d.sharedMemoryBase[[2]int{x, y}]).
-				WithGepStride(d.gepStride).
-				Build(coreName)
+				WithGepStride(d.gepStride)
+			if d.exitDelay != nil {
+				builder = builder.WithExitDelay(*d.exitDelay)
+			}
+			tile.Core = builder.Build(coreName)
 
 			if d.monitor != nil {
 				d.monitor.RegisterComponent(tile.Core)

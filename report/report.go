@@ -55,6 +55,12 @@ type Report struct {
 	TopHotTiles              []TopHotTile          `json:"topHotTiles"`
 	TopBackpressureTiles     []TopBackpressureTile `json:"topBackpressureTiles"`
 	WatchedQueues            []QueueStats          `json:"watchedQueues,omitempty"`
+	// ReturnCycle is the cycle of the first valid RETURN, and LastStoreCycle the
+	// cycle in which the last valid scalar store was issued. Both are omitted when
+	// there was none. A store after the RETURN means the program may have still
+	// been working when it returned; see docs/exit-delay.md.
+	ReturnCycle    *int64 `json:"returnCycle,omitempty"`
+	LastStoreCycle *int64 `json:"lastStoreCycle,omitempty"`
 }
 
 // GridInfo describes the grid size used by the workload.
@@ -119,6 +125,8 @@ type traceEvent struct {
 	Timestamp string   `json:"time"`
 	Msg       string   `json:"msg"`
 	Behavior  string   `json:"Behavior"`
+	OpCode    string   `json:"OpCode"`
+	Pred      *bool    `json:"Pred"`
 	Time      *float64 `json:"Time"`
 	X         *int     `json:"X"`
 	Y         *int     `json:"Y"`
@@ -175,6 +183,8 @@ type collector struct {
 	globalCycleSet           map[int64]struct{}
 	globalBackpressureCycles map[int64]struct{}
 	maxCycle                 int64
+	returnCycle              *int64
+	lastStoreCycle           *int64
 	maxX                     int
 	maxY                     int
 	globalBackpressureCount  int64
@@ -218,6 +228,8 @@ func (o *Observer) Observe(observation core.TraceObservation) {
 		Timestamp: observation.WallTime.Format(time.RFC3339Nano),
 		Msg:       observation.Msg,
 		Behavior:  observation.Behavior,
+		OpCode:    observation.OpCode,
+		Pred:      observation.Pred,
 		Time:      observation.Time,
 		X:         observation.X,
 		Y:         observation.Y,
@@ -266,8 +278,9 @@ func (c *collector) observe(event traceEvent) {
 	}
 
 	cycle, hasCycle := parseCycle(event.Time)
-	if hasCycle && cycle > c.maxCycle {
-		c.maxCycle = cycle
+	if hasCycle {
+		c.maxCycle = max(c.maxCycle, cycle)
+		c.observeProgress(event, cycle)
 	}
 
 	if event.Msg == "Queue" {
@@ -309,6 +322,25 @@ func (c *collector) observe(event traceEvent) {
 		c.globalBackpressureCount++
 		if hasCycle {
 			c.globalBackpressureCycles[cycle] = struct{}{}
+		}
+	}
+}
+
+// observeProgress tracks the cycles of the first valid RETURN and the last valid
+// store.
+func (c *collector) observeProgress(event traceEvent, cycle int64) {
+	if event.Msg != "Inst" || event.Pred == nil || !*event.Pred {
+		return
+	}
+
+	switch event.OpCode {
+	case "RETURN_VALUE", "RETURN_VOID", "RET":
+		if c.returnCycle == nil || cycle < *c.returnCycle {
+			c.returnCycle = &cycle
+		}
+	case "STORE", "STD", "ST":
+		if c.lastStoreCycle == nil || cycle > *c.lastStoreCycle {
+			c.lastStoreCycle = &cycle
 		}
 	}
 }
@@ -456,6 +488,8 @@ func (c *collector) build(opts GenerateOptions) Report {
 		TotalCycles:              totalCycles,
 		ActiveCycles:             activeCycles,
 		IdleCycles:               idleCycles,
+		ReturnCycle:              c.returnCycle,
+		LastStoreCycle:           c.lastStoreCycle,
 		Passed:                   opts.Passed,
 		MismatchCount:            opts.MismatchCount,
 		InstCount:                instTotal,
@@ -548,6 +582,7 @@ func PrintSummaryToWriter(report Report, w io.Writer) {
 	fmt.Fprintf(w, "log: %s\n", report.LogPath)
 	fmt.Fprintf(w, "grid: %dx%d\n", report.Grid.Width, report.Grid.Height)
 	fmt.Fprintf(w, "cycles: total=%d active=%d idle=%d\n", report.TotalCycles, report.ActiveCycles, report.IdleCycles)
+	printProgress(report, w)
 	fmt.Fprintf(w, "events: total=%d inst=%d send=%d recv=%d memory=%d\n",
 		report.TotalEvents, report.InstCount, report.SendCount, report.RecvCount, report.MemoryCount)
 	fmt.Fprintf(w, "simulation time: wall=%.3fs\n", report.WallClockDurationSec)
@@ -605,6 +640,18 @@ func PrintSummaryToWriter(report Report, w io.Writer) {
 				queue.SampleCount,
 			)
 		}
+	}
+}
+
+func printProgress(report Report, w io.Writer) {
+	if report.ReturnCycle != nil {
+		fmt.Fprintf(w, "return: cycle=%d\n", *report.ReturnCycle)
+	}
+	if report.LastStoreCycle != nil {
+		fmt.Fprintf(w, "last store: cycle=%d\n", *report.LastStoreCycle)
+	}
+	if report.ReturnCycle != nil && report.LastStoreCycle != nil && *report.LastStoreCycle > *report.ReturnCycle {
+		fmt.Fprintln(w, "note: stores ran after the return; total cycles may not be the finish time (see docs/exit-delay.md)")
 	}
 }
 

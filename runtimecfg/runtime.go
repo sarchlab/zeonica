@@ -61,6 +61,7 @@ type ResolvedConfig struct {
 	StrictMaxSlip         int64
 	StrictFailOnViolation bool
 	EnableFIFOModel       bool
+	ExitDelay             *int // nil keeps the per-opcode defaults
 	EnableQueueWatches    bool
 	DriverName            string
 	DriverFreq            sim.Freq
@@ -197,6 +198,13 @@ func ResolveWithSpecPath(spec ArchSpec, specPath, testName string) (ResolvedConf
 		ReportName:                    reportName,
 		QueueWatches:                  queueWatches,
 		BufferSweepDepths:             bufferSweepDepths,
+	}
+
+	if delay := spec.Simulator.ExitDelay; delay != nil {
+		if *delay < 0 {
+			return ResolvedConfig{}, fmt.Errorf("simulator.exit_delay must be >= 0, got %d", *delay)
+		}
+		resolved.ExitDelay = delay
 	}
 
 	normalizedPolicy, err := normalizeExecutionPolicy(resolved.ExecutionPolicy)
@@ -422,6 +430,7 @@ func BuildRuntime(cfg ResolvedConfig, overrides *BuildOverrides) (*Runtime, erro
 		).
 		WithCorePortBufferDepth(cfg.CorePortIncomingBufferDepth, cfg.CorePortOutgoingBufferDepth).
 		WithEnableFIFOModel(cfg.EnableFIFOModel).
+		WithExitDelay(cfg.ExitDelay).
 		WithEnableQueueWatches(cfg.EnableQueueWatches).
 		WithQueueWatches(cfg.QueueWatches).
 		WithRegisterCount(cfg.NumRegisters).
