@@ -18,3 +18,19 @@ func TestGemm(t *testing.T) {
 		},
 	})
 }
+
+// TestGemmFIFOModel covers a program with an instruction group in which one
+// operation reads a register that another one writes.
+func TestGemmFIFOModel(t *testing.T) {
+	kerneltest.Run(t, kerneltest.Case{
+		Name:            "gemm_fifo",
+		ArchSpec:        kerneltest.DefaultArchSpec,
+		Program:         "gemm.yaml",
+		Kernel:          Gemm,
+		EnableFIFOModel: true,
+		WantCycles: map[string]int64{
+			kerneltest.InOrder: 1195,
+			kerneltest.Elastic: 2269,
+		},
+	})
+}

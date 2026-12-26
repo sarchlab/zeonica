@@ -1237,26 +1237,6 @@ func (i instEmulator) advancePendingSyncGroup(state *coreState) bool {
 	return true
 }
 
-func (i instEmulator) bufferDeferredResult(
-	operand Operand,
-	value cgra.Data,
-	workState *coreState,
-	bufferedResults map[Operand]cgra.Data,
-) {
-	bufferedResults[operand] = value
-	if workState == nil || !strings.HasPrefix(operand.Impl, "$") {
-		return
-	}
-	registerIndex, err := strconv.Atoi(strings.TrimPrefix(operand.Impl, "$"))
-	if err != nil {
-		panic(fmt.Sprintf("invalid register index in deferred result buffering: %v", operand))
-	}
-	if registerIndex < 0 || registerIndex >= len(workState.Registers) {
-		panic(fmt.Sprintf("register index %d out of range in deferred result buffering", registerIndex))
-	}
-	workState.Registers[registerIndex] = value
-}
-
 func (i instEmulator) applyDeferredSyncIssueState(state *coreState, workState *coreState) {
 	if state == nil || workState == nil {
 		return
@@ -1723,6 +1703,11 @@ func (i instEmulator) runInstructionGroupWithSyncOpsTwoPhase(cinst InstructionGr
 	invalidDecrements := make([]int, 0)
 	issuedObservations := make([]readyHeldObservation, 0, len(cinst.Operations))
 	bufferedResults := make(map[Operand]cgra.Data)
+	type operandWrite struct {
+		operand Operand
+		value   cgra.Data
+	}
+	var pendingWrites []operandWrite
 	for index, operation := range cinst.Operations {
 		if operation.InvalidIterations > 0 {
 			invalidDecrements = append(invalidDecrements, index)
@@ -1738,10 +1723,10 @@ func (i instEmulator) runInstructionGroupWithSyncOpsTwoPhase(cinst InstructionGr
 		i.advanceDerivedTimingCursor(operation, workState)
 		for operand, value := range results {
 			if deferGroup {
-				i.bufferDeferredResult(operand, value, workState, bufferedResults)
+				bufferedResults[operand] = value
 				continue
 			}
-			i.writeOperand(operand, value, workState)
+			pendingWrites = append(pendingWrites, operandWrite{operand, value})
 		}
 	}
 	if deferGroup {
@@ -1758,6 +1743,11 @@ func (i instEmulator) runInstructionGroupWithSyncOpsTwoPhase(cinst InstructionGr
 		}
 		state.TimingWaitBlocked = true
 		return true
+	}
+	// The operations of a group run in parallel, so none of them may see a
+	// register written by another. Write only after all of them have read.
+	for _, write := range pendingWrites {
+		i.writeOperand(write.operand, write.value, workState)
 	}
 	*state = *workState
 	for _, observation := range issuedObservations {

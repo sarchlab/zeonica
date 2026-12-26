@@ -50,6 +50,8 @@ type Case struct {
 	// the generated report. Update a value only when a timing change is intended,
 	// and explain the change in the commit message.
 	WantCycles map[string]int64
+	// EnableFIFOModel turns on the FIFO model, which the arch specs leave off.
+	EnableFIFOModel bool
 }
 
 // Execution policies for Case.WantCycles. Most kernels cannot run under
@@ -113,6 +115,9 @@ func loadRuntime(t *testing.T, c Case, policy string) *runtimecfg.Runtime {
 		t.Fatalf("load arch spec: %v", err)
 	}
 	spec.Simulator.ExecutionPolicy = policy
+	if c.EnableFIFOModel {
+		spec.Simulator.EnableFIFOModel = &c.EnableFIFOModel
+	}
 	cfg, err := runtimecfg.ResolveWithSpecPath(spec, specPath, c.Name)
 	if err != nil {
 		t.Fatalf("resolve runtime config: %v", err)
