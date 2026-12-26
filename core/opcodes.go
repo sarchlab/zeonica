@@ -28,10 +28,11 @@ func (i instEmulator) scalarOpcodeFuncs() map[string]opcodeFunc {
 		"ZEXT":       i.runMov,      // identity operation by now
 		"CAST_TRUNC": i.runMov,      // identity operation by now
 
-		"FADD": i.runFAdd, // FADDI
-		"FSUB": i.runFSub,
-		"FMUL": i.runFMul,
-		"NOP":  i.runNOP,
+		"FADD":      i.runFAdd, // FADDI
+		"FSUB":      i.runFSub,
+		"FMUL":      i.runFMul,
+		"FMUL_FADD": i.runFMulFAdd, // dst = src0 * src1 + src2
+		"NOP":       i.runNOP,
 
 		"PHI":             i.runPhi,
 		"PHI_START":       i.runPhiStart,

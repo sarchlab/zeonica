@@ -760,8 +760,8 @@ func (fs *FunctionalSimulator) runFMulFAdd(x, y int, op *core.Operation) {
 	f1 := math.Float32frombits(src1.First())
 	f2 := math.Float32frombits(src2.First())
 
-	// Fused multiply-add
-	resultFloat := f0*f1 + f2
+	// Round the product first, like core. The conversion prevents fusing.
+	resultFloat := float32(f0*f1) + f2
 
 	result := core.NewScalarWithPred(
 		math.Float32bits(resultFloat),
@@ -875,11 +875,11 @@ func (fs *FunctionalSimulator) readOperand(x, y int, operand *core.Operand) core
 
 	if strings.HasPrefix(operand.Impl, "#") {
 		// Immediate operand
-		val, err := strconv.ParseUint(strings.TrimPrefix(operand.Impl, "#"), 10, 32)
+		val, err := core.ParseImmediate(operand.Impl)
 		if err != nil {
 			return core.NewScalarWithPred(0, false)
 		}
-		return core.NewScalar(uint32(val))
+		return core.NewScalar(val)
 	}
 
 	if isPortOperand(operand.Impl) {

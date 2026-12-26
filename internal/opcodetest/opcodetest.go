@@ -89,6 +89,12 @@ func floatCases() []Case {
 		binary("FADD", f32(inf), f32(1), f32(inf)),
 		binary("FSUB", f32(1.5), f32(2), f32(-0.5)),
 		binary("FMUL", f32(1.5), f32(-4), f32(-6)),
+		ternary("FMUL_FADD", f32(2), f32(3), f32(0.5), f32(6.5)),
+		// The product is rounded before the addition. A fused one would give 0x1p-24.
+		ternary("FMUL_FADD", f32(1+0x1p-12), f32(1+0x1p-12), f32(-1-0x1p-11), f32(0)),
+		ternary("FMUL_FADD", off(6), on(2), on(3), off(0)),
+		ternary("FMUL_FADD", on(6), off(2), on(3), off(0)),
+		ternary("FMUL_FADD", on(6), on(2), off(3), off(0)),
 	}
 }
 
@@ -169,6 +175,5 @@ func VerifyOnly() []Case {
 		binary("LLS", on(3), on(4), on(48)),
 		unary("GPRED", on(7), on(7)),
 		unary("CAST_FPTOSI", f32(-2.75), neg(2)),
-		ternary("FMUL_FADD", f32(2), f32(3), f32(0.5), f32(6.5)),
 	}
 }
