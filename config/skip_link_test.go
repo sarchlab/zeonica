@@ -1,7 +1,9 @@
 package config
 
 import (
+	"bytes"
 	"fmt"
+	"log/slog"
 	"strings"
 	"testing"
 
@@ -120,5 +122,46 @@ func TestInvalidLinkOverridePanics(t *testing.T) {
 			}()
 			buildSkipLinkDevice(sim.NewSerialEngine(), 4, 1, []LinkOverride{link})
 		})
+	}
+}
+
+func TestRemovedMeshLinkWarns(t *testing.T) {
+	var logs bytes.Buffer
+	defaultLogger := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(defaultLogger) })
+
+	buildSkipLinkDevice(sim.NewSerialEngine(), 4, 2, []LinkOverride{
+		{SrcX: 1, SrcY: 0, DstX: 2, DstY: 0, Existence: false},
+		{SrcX: 1, SrcY: 0, DstX: 2, DstY: 1, Existence: false},
+		{SrcX: 0, SrcY: 0, DstX: 3, DstY: 0, Existence: false},
+		{SrcX: 0, SrcY: 1, DstX: 1, DstY: 1, Existence: true},
+	})
+
+	output := logs.String()
+	if !strings.Contains(output, "level=WARN") {
+		t.Fatalf("expected a warning, got %q", output)
+	}
+	if !strings.Contains(output, "(1,0)->(2,0), (1,0)->(2,1)") {
+		t.Fatalf("warning does not name the removed mesh links: %q", output)
+	}
+	// A removed skip link is not wired, so it is modeled correctly.
+	if strings.Contains(output, "(0,0)->(3,0)") {
+		t.Fatalf("warning names a skip link: %q", output)
+	}
+}
+
+func TestNoWarningWithoutRemovedMeshLinks(t *testing.T) {
+	var logs bytes.Buffer
+	defaultLogger := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(defaultLogger) })
+
+	buildSkipLinkDevice(sim.NewSerialEngine(), 4, 1, []LinkOverride{
+		{SrcX: 0, SrcY: 0, DstX: 2, DstY: 0, Existence: true},
+	})
+
+	if logs.Len() != 0 {
+		t.Fatalf("expected no log output, got %q", logs.String())
 	}
 }

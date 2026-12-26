@@ -3,6 +3,8 @@ package config
 
 import (
 	"fmt"
+	"log/slog"
+	"strings"
 
 	"github.com/sarchlab/akita/v4/mem/idealmemcontroller"
 	"github.com/sarchlab/akita/v4/mem/mem"
@@ -210,17 +212,24 @@ func (d DeviceBuilder) Build(name string) cgra.Device {
 func (d DeviceBuilder) skipLinks() []LinkOverride {
 	seen := make(map[[2]int]bool)
 	links := make([]LinkOverride, 0, len(d.linkOverrides))
+	var keptMeshLinks []string
 
 	for _, link := range d.linkOverrides {
 		d.mustBeValidLink(link)
+		adjacent := cgra.IsAdjacent(link.DstX-link.SrcX, link.DstY-link.SrcY)
 
 		// Skip existence: false. Zeonica only adds links to the mesh.
 		if !link.Existence {
+			if adjacent {
+				keptMeshLinks = append(keptMeshLinks, fmt.Sprintf(
+					"(%d,%d)->(%d,%d)", link.SrcX, link.SrcY, link.DstX, link.DstY,
+				))
+			}
 			continue
 		}
 
 		// The mesh already connects neighbors.
-		if cgra.IsAdjacent(link.DstX-link.SrcX, link.DstY-link.SrcY) {
+		if adjacent {
 			continue
 		}
 
@@ -235,6 +244,14 @@ func (d DeviceBuilder) skipLinks() []LinkOverride {
 		seen[pair] = true
 
 		links = append(links, link)
+	}
+
+	if len(keptMeshLinks) > 0 {
+		slog.Warn(
+			"link_overrides: existence: false is not supported for mesh links, "+
+				"these links are still present in the simulator",
+			"links", strings.Join(keptMeshLinks, ", "),
+		)
 	}
 
 	return links
