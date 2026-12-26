@@ -289,6 +289,14 @@ func (fs *FunctionalSimulator) runMul(x, y int, op *core.Operation) {
 	fs.writeAllDsts(x, y, op, result)
 }
 
+// signExtend interprets v as a two's complement 32-bit integer.
+func signExtend(v uint32) int64 {
+	if v > math.MaxInt32 {
+		return int64(v) - (1 << 32)
+	}
+	return int64(v)
+}
+
 // runDiv implements DIV opcode: signed integer division
 func (fs *FunctionalSimulator) runDiv(x, y int, op *core.Operation) {
 	if len(op.SrcOperands.Operands) < 2 || len(op.DstOperands.Operands) == 0 {
@@ -300,7 +308,7 @@ func (fs *FunctionalSimulator) runDiv(x, y int, op *core.Operation) {
 
 	var result core.Data
 	if src1.First() != 0 {
-		result = core.NewScalarWithPred(uint32(int32(src0.First())/int32(src1.First())), src0.Pred && src1.Pred)
+		result = core.NewScalarWithPred(uint32(signExtend(src0.First())/signExtend(src1.First())), src0.Pred && src1.Pred)
 	} else {
 		result = core.NewScalarWithPred(0, false) // Division by zero: invalid result
 	}
@@ -675,7 +683,7 @@ func (fs *FunctionalSimulator) runLtEx(x, y int, op *core.Operation) {
 	src1 := fs.readOperand(x, y, &op.SrcOperands.Operands[1])
 
 	var result uint32
-	if int32(src0.First()) < int32(src1.First()) {
+	if signExtend(src0.First()) < signExtend(src1.First()) {
 		result = 1
 	}
 
