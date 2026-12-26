@@ -3183,24 +3183,17 @@ func (i instEmulator) runCmpExport(inst Operation, state *coreState) map[Operand
 	src1Val := i.readOperand(src1, state)
 	src2Val := i.readOperand(src2, state)
 
-	resultVal := 0
-
-	var finalPred bool
-	results := make(map[Operand]cgra.Data)
-	if src1Val.First() == src2Val.First() && src1Val.Pred == src2Val.Pred {
-		finalPred = src1Val.Pred
+	// The result is valid only if both operands are, like the other comparisons
+	// and VectorCGRA's CompRTL.
+	finalPred := src1Val.Pred && src2Val.Pred
+	resultVal := uint32(0)
+	if src1Val.First() == src2Val.First() {
 		resultVal = 1
-		for _, dst := range inst.DstOperands.Operands {
-			results[dst] = cgra.NewScalarWithPred(1, finalPred)
-		}
-		// fmt.Println(">>>>>>>>>>>>>>> ICMP_EQ: ", src1Val.First(), src2Val.First(), "Yes")
-	} else {
-		finalPred = src1Val.Pred
-		resultVal = 0
-		for _, dst := range inst.DstOperands.Operands {
-			results[dst] = cgra.NewScalarWithPred(0, finalPred)
-		}
-		// fmt.Println(">>>>>>>>>>>>>>> ICMP_EQ: ", src1Val.First(), src2Val.First(), "No")
+	}
+
+	results := make(map[Operand]cgra.Data)
+	for _, dst := range inst.DstOperands.Operands {
+		results[dst] = cgra.NewScalarWithPred(resultVal, finalPred)
 	}
 	Trace("Inst", "Time", state.CurrentTime, "OpCode", inst.OpCode, "ID", inst.ID, "X", state.TileX, "Y", state.TileY, "Src1", fmt.Sprintf("%d(%t)", src1Val.First(), src1Val.Pred), "Src2", fmt.Sprintf("%d(%t)", src2Val.First(), src2Val.Pred), "Result", fmt.Sprintf("%d(%t)", resultVal, finalPred))
 	return results
