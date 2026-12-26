@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -125,6 +126,41 @@ func TestSyncOpcodeLatencyDelaysRegisterWriteback(t *testing.T) {
 	}
 }
 
+// TestGroupOperationsReadOldRegisters swaps two registers in one group. This
+// only works if both operations read before either of them writes.
+func TestGroupOperationsReadOldRegisters(t *testing.T) {
+	move := func(id int, src, dst string) Operation {
+		return Operation{
+			OpCode:      "MOV",
+			ID:          id,
+			SrcOperands: OperandList{Operands: []Operand{{Impl: src, Color: "R"}}},
+			DstOperands: OperandList{Operands: []Operand{{Impl: dst, Color: "R"}}},
+		}
+	}
+	group := InstructionGroup{Operations: []Operation{move(1, "$0", "$1"), move(2, "$1", "$0")}}
+
+	for _, enableFIFO := range []bool{false, true} {
+		for _, latency := range []int{1, 2} {
+			t.Run(fmt.Sprintf("fifo=%t/latency=%d", enableFIFO, latency), func(t *testing.T) {
+				emu := instEmulator{CareFlags: true, ExecutionPolicy: ExecutionPolicyInOrderDataflow}
+				state := newLatencyTestState(4, 4, enableFIFO)
+				state.Registers[0] = cgra.NewScalar(1)
+				state.Registers[1] = cgra.NewScalar(2)
+				state.Code.OperationLatencies = map[string]int{"MOV": latency}
+				state.SelectedBlock.InstructionGroups = []InstructionGroup{group}
+
+				for cycle := range latency {
+					state.CurrentCycle = int64(cycle)
+					emu.RunInstructionGroupWithSyncOps(group, &state, float64(cycle))
+				}
+				if a, b := state.Registers[0].First(), state.Registers[1].First(); a != 2 || b != 1 {
+					t.Errorf("registers = %d, %d, want 2, 1", a, b)
+				}
+			})
+		}
+	}
+}
+
 func TestSyncOpcodeLatencyDelaysGroupCommitWithDataMov(t *testing.T) {
 	emu := instEmulator{
 		CareFlags:       true,
@@ -132,6 +168,7 @@ func TestSyncOpcodeLatencyDelaysGroupCommitWithDataMov(t *testing.T) {
 	}
 	state := newLatencyTestState(4, 4, true)
 	state.Registers[0] = cgra.NewScalar(5)
+	state.Registers[1] = cgra.NewScalar(7)
 	state.Code.OperationLatencies = map[string]int{"MUL": 2}
 
 	ig := InstructionGroup{
@@ -168,8 +205,8 @@ func TestSyncOpcodeLatencyDelaysGroupCommitWithDataMov(t *testing.T) {
 	if state.sendQueueLen(0, east) != 0 {
 		t.Fatalf("expected no outgoing data before commit, got send queue len %d", state.sendQueueLen(0, east))
 	}
-	if got := state.Registers[1].First(); got != 0 {
-		t.Fatalf("unexpected early register writeback: got %d want 0", got)
+	if got := state.Registers[1].First(); got != 7 {
+		t.Fatalf("unexpected early register writeback: got %d want 7", got)
 	}
 
 	state.CurrentCycle = 1
@@ -183,7 +220,7 @@ func TestSyncOpcodeLatencyDelaysGroupCommitWithDataMov(t *testing.T) {
 		t.Fatalf("expected delayed DATA_MOV to enqueue once, got len %d", state.sendQueueLen(0, east))
 	}
 	head, ok := state.sendQueuePeek(0, east)
-	if !ok || head.First() != 15 {
+	if !ok || head.First() != 7 { // the old $1, because DATA_MOV runs in parallel with MUL
 		t.Fatalf("unexpected delayed DATA_MOV payload: ok=%v value=%d", ok, head.First())
 	}
 }
@@ -195,6 +232,7 @@ func TestSyncOpcodeLatencyUsesMaxAcrossGroup(t *testing.T) {
 	}
 	state := newLatencyTestState(4, 4, true)
 	state.Registers[0] = cgra.NewScalar(5)
+	state.Registers[1] = cgra.NewScalar(4)
 	state.Code.OperationLatencies = map[string]int{
 		"ADD": 1,
 		"MUL": 2,
@@ -242,8 +280,9 @@ func TestSyncOpcodeLatencyUsesMaxAcrossGroup(t *testing.T) {
 	if got := state.Registers[1].First(); got != 6 {
 		t.Fatalf("unexpected committed ADD result: got %d want 6", got)
 	}
-	if got := state.Registers[2].First(); got != 18 {
-		t.Fatalf("unexpected committed MUL result: got %d want 18", got)
+	// MUL runs in parallel with ADD, so it reads the old $1.
+	if got := state.Registers[2].First(); got != 12 {
+		t.Fatalf("unexpected committed MUL result: got %d want 12", got)
 	}
 }
 
