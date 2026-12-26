@@ -160,6 +160,7 @@ type ArchInfo struct {
 	HopLatency   int    // Cycles per network hop (default 1)
 	MemCapacity  int    // Memory capacity per PE (in words or bytes)
 	CtrlMemItems int    // Control memory entries per PE
+	GepStride    int    // Row stride of three-operand GEPs; required to simulate them
 }
 
 const (
@@ -245,6 +246,7 @@ type FunctionalSimulator struct {
 	arch     *ArchInfo
 	peStates [][]*PEState
 
+	err         error
 	currentT    int
 	TraceOpPre  func(x, y, t int, op *core.Operation)
 	TraceOpPost func(x, y, t int, op *core.Operation)

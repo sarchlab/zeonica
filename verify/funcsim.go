@@ -85,6 +85,9 @@ func (fs *FunctionalSimulator) Run(maxSteps int) error {
 				}
 				fs.currentT = rec.t
 				fs.executeOp(rec.x, rec.y, &rec.op)
+				if fs.err != nil {
+					return fs.err
+				}
 				rec.executed = true
 				if fs.TraceOpPost != nil {
 					fs.TraceOpPost(rec.x, rec.y, rec.t, &rec.op)
@@ -173,9 +176,9 @@ func (fs *FunctionalSimulator) executeOp(x, y int, op *core.Operation) {
 		fs.runPhi(x, y, op)
 	case "GPRED", "GRANT_PREDICATE":
 		fs.runGpred(x, y, op)
-	case "LOAD":
+	case "LOAD", "LDD":
 		fs.runLoad(x, y, op)
-	case "STORE":
+	case "STORE", "STD":
 		fs.runStore(x, y, op)
 	case "GEP":
 		fs.runGep(x, y, op)
@@ -191,7 +194,7 @@ func (fs *FunctionalSimulator) executeOp(x, y int, op *core.Operation) {
 		fs.runAnd(x, y, op)
 	case "NOT":
 		fs.runNot(x, y, op)
-	case "ICMP_EQ", "ICMP_SGT", "ICMP_SLT", "ICMP_SGE", "ICMP_SLE", "ICMP_SNE":
+	case "ICMP_EQ", "CMP_EXPORT", "ICMP_SGT", "ICMP_SLT", "ICMP_SGE", "ICMP_SLE", "ICMP_SNE", "ICMP_ULT":
 		fs.runIcmp(x, y, op)
 	case "LT_EX":
 		fs.runLtEx(x, y, op)
@@ -211,10 +214,22 @@ func (fs *FunctionalSimulator) executeOp(x, y int, op *core.Operation) {
 		fs.runGrantOnce(x, y, op)
 	case "CONSTANT":
 		fs.runConstant(x, y, op)
-	case "NOP":
-		// No-op: do nothing
+	case "SEL":
+		fs.runSel(x, y, op)
+	case "MUL_ADD":
+		fs.runMulAdd(x, y, op)
+	case "NOP", "TRIGGER", "RETURN_VALUE", "RETURN_VOID", "RET":
+		// These have no result. Every operation runs at most once, so a return
+		// does not need to stop the simulation.
 	default:
-		// Unknown opcode: silently skip
+		fs.fail(x, y, op, "opcode is not supported by the functional simulator")
+	}
+}
+
+// fail records the first operation that the simulator cannot execute correctly.
+func (fs *FunctionalSimulator) fail(x, y int, op *core.Operation, reason string) {
+	if fs.err == nil {
+		fs.err = fmt.Errorf("PE(%d,%d) %s id=%d: %s", x, y, op.OpCode, op.ID, reason)
 	}
 }
 
@@ -225,14 +240,9 @@ func (fs *FunctionalSimulator) runMov(x, y int, op *core.Operation) {
 		return
 	}
 
-	src := &op.SrcOperands.Operands[0]
-	dst := &op.DstOperands.Operands[0]
+	srcData := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
 
-	// Read source value
-	srcData := fs.readOperand(x, y, src)
-
-	// Write to destination
-	fs.writeOperand(x, y, dst, srcData)
+	fs.writeAllDsts(x, y, op, srcData)
 }
 
 // runAdd implements ADD opcode: integer addition
@@ -248,8 +258,7 @@ func (fs *FunctionalSimulator) runAdd(x, y int, op *core.Operation) {
 	// Compute sum (propagate predicate: false if any input invalid)
 	result := core.NewScalarWithPred(src0.First()+src1.First(), src0.Pred && src1.Pred)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runSub implements SUB opcode: integer subtraction
@@ -263,8 +272,7 @@ func (fs *FunctionalSimulator) runSub(x, y int, op *core.Operation) {
 
 	result := core.NewScalarWithPred(src0.First()-src1.First(), src0.Pred && src1.Pred)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runMul implements MUL opcode: integer multiplication
@@ -278,11 +286,18 @@ func (fs *FunctionalSimulator) runMul(x, y int, op *core.Operation) {
 
 	result := core.NewScalarWithPred(src0.First()*src1.First(), src0.Pred && src1.Pred)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
-// runDiv implements DIV opcode: integer division
+// signExtend interprets v as a two's complement 32-bit integer.
+func signExtend(v uint32) int64 {
+	if v > math.MaxInt32 {
+		return int64(v) - (1 << 32)
+	}
+	return int64(v)
+}
+
+// runDiv implements DIV opcode: signed integer division
 func (fs *FunctionalSimulator) runDiv(x, y int, op *core.Operation) {
 	if len(op.SrcOperands.Operands) < 2 || len(op.DstOperands.Operands) == 0 {
 		return
@@ -293,13 +308,12 @@ func (fs *FunctionalSimulator) runDiv(x, y int, op *core.Operation) {
 
 	var result core.Data
 	if src1.First() != 0 {
-		result = core.NewScalarWithPred(src0.First()/src1.First(), src0.Pred && src1.Pred)
+		result = core.NewScalarWithPred(uint32(signExtend(src0.First())/signExtend(src1.First())), src0.Pred && src1.Pred)
 	} else {
 		result = core.NewScalarWithPred(0, false) // Division by zero: invalid result
 	}
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runFAdd implements FADD opcode: floating-point addition
@@ -320,8 +334,7 @@ func (fs *FunctionalSimulator) runFAdd(x, y int, op *core.Operation) {
 		src0.Pred && src1.Pred,
 	)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runFSub implements FSUB opcode: floating-point subtraction
@@ -341,8 +354,7 @@ func (fs *FunctionalSimulator) runFSub(x, y int, op *core.Operation) {
 		src0.Pred && src1.Pred,
 	)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runFMul implements FMUL opcode: floating-point multiplication
@@ -362,8 +374,7 @@ func (fs *FunctionalSimulator) runFMul(x, y int, op *core.Operation) {
 		src0.Pred && src1.Pred,
 	)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runFDiv implements FDIV opcode: floating-point division
@@ -388,8 +399,7 @@ func (fs *FunctionalSimulator) runFDiv(x, y int, op *core.Operation) {
 		result = core.NewScalarWithPred(0, false) // Division by zero
 	}
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runPhi implements PHI opcode: select one of multiple inputs
@@ -420,17 +430,21 @@ func (fs *FunctionalSimulator) runPhi(x, y int, op *core.Operation) {
 	fs.writeAllDsts(x, y, op, selectedData)
 }
 
-// runGpred implements GPRED opcode: grant predicate (pass through)
-// Semantics: consume predicate, output is valid if input predicate is true
+// runGpred implements GRANT_PREDICATE and its older name GPRED
+// Semantics: pass src[0] through; the output is valid only if src[0] is valid and
+// the condition in src[1], when present, is valid and non-zero
 func (fs *FunctionalSimulator) runGpred(x, y int, op *core.Operation) {
 	if len(op.SrcOperands.Operands) == 0 || len(op.DstOperands.Operands) == 0 {
 		return
 	}
 
-	src := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
+	result := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
+	if len(op.SrcOperands.Operands) > 1 {
+		cond := fs.readOperand(x, y, &op.SrcOperands.Operands[1])
+		result = result.WithPred(result.Pred && cond.Pred && cond.First() != 0)
+	}
 
-	// Output propagates the input predicate
-	fs.writeAllDsts(x, y, op, src)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runLoad implements LOAD opcode: load from memory
@@ -469,20 +483,32 @@ func (fs *FunctionalSimulator) runStore(x, y int, op *core.Operation) {
 	}
 }
 
-// runGep implements GEP opcode: compute address (base + index)
-// Semantics: dst = src[0] + src[1]
+// runGep implements GEP opcode: compute address
+// Semantics: dst = src[0] + src[1], or src[0] + src[1]*stride + src[2] for the
+// three-operand (2D) form
 func (fs *FunctionalSimulator) runGep(x, y int, op *core.Operation) {
-	if len(op.SrcOperands.Operands) < 2 || len(op.DstOperands.Operands) == 0 {
+	if len(op.SrcOperands.Operands) == 0 || len(op.DstOperands.Operands) == 0 {
 		return
 	}
 
-	base := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
-	index := fs.readOperand(x, y, &op.SrcOperands.Operands[1])
-
-	result := core.NewScalarWithPred(
-		base.First()+index.First(),
-		base.Pred && index.Pred,
-	)
+	result := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
+	if len(op.SrcOperands.Operands) > 1 {
+		index := fs.readOperand(x, y, &op.SrcOperands.Operands[1])
+		stride := uint32(1)
+		column := core.NewScalar(0)
+		if len(op.SrcOperands.Operands) > 2 {
+			if fs.arch.GepStride <= 0 {
+				fs.fail(x, y, op, "three-operand GEP needs ArchInfo.GepStride")
+				return
+			}
+			stride = uint32(fs.arch.GepStride)
+			column = fs.readOperand(x, y, &op.SrcOperands.Operands[2])
+		}
+		result = core.NewScalarWithPred(
+			result.First()+index.First()*stride+column.First(),
+			result.Pred && index.Pred && column.Pred,
+		)
+	}
 
 	fs.writeAllDsts(x, y, op, result)
 }
@@ -502,8 +528,7 @@ func (fs *FunctionalSimulator) runLLS(x, y int, op *core.Operation) {
 		src0.Pred && src1.Pred,
 	)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runLRS implements LRS (Logical Right Shift)
@@ -521,8 +546,7 @@ func (fs *FunctionalSimulator) runLRS(x, y int, op *core.Operation) {
 		src0.Pred && src1.Pred,
 	)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runOr implements OR (bitwise OR)
@@ -540,8 +564,7 @@ func (fs *FunctionalSimulator) runOr(x, y int, op *core.Operation) {
 		src0.Pred && src1.Pred,
 	)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runXor implements XOR (bitwise XOR)
@@ -559,8 +582,7 @@ func (fs *FunctionalSimulator) runXor(x, y int, op *core.Operation) {
 		src0.Pred && src1.Pred,
 	)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runAnd implements AND (bitwise AND)
@@ -578,8 +600,7 @@ func (fs *FunctionalSimulator) runAnd(x, y int, op *core.Operation) {
 		src0.Pred && src1.Pred,
 	)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runNot implements NOT (logical NOT)
@@ -598,12 +619,11 @@ func (fs *FunctionalSimulator) runNot(x, y int, op *core.Operation) {
 		result = 0
 	}
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, core.NewScalarWithPred(result, src.Pred))
+	fs.writeAllDsts(x, y, op, core.NewScalarWithPred(result, src.Pred))
 }
 
 // runIcmp implements integer comparison operations
-// Semantics: ICMP_EQ, ICMP_SGT, ICMP_SLT, ICMP_SGE, ICMP_SLE, ICMP_SNE
+// Semantics: ICMP_EQ, ICMP_SGT, ICMP_SLT, ICMP_SGE, ICMP_SLE, ICMP_SNE, ICMP_ULT
 //
 //nolint:gocyclo
 func (fs *FunctionalSimulator) runIcmp(x, y int, op *core.Operation) {
@@ -619,7 +639,7 @@ func (fs *FunctionalSimulator) runIcmp(x, y int, op *core.Operation) {
 
 	var result uint32
 	switch strings.ToUpper(op.OpCode) {
-	case "ICMP_EQ":
+	case "ICMP_EQ", "CMP_EXPORT":
 		if val0 == val1 {
 			result = 1
 		}
@@ -643,14 +663,17 @@ func (fs *FunctionalSimulator) runIcmp(x, y int, op *core.Operation) {
 		if val0 != val1 {
 			result = 1
 		}
+	case "ICMP_ULT":
+		if src0.First() < src1.First() {
+			result = 1
+		}
 	}
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, core.NewScalarWithPred(result, src0.Pred && src1.Pred))
+	fs.writeAllDsts(x, y, op, core.NewScalarWithPred(result, src0.Pred && src1.Pred))
 }
 
 // runLtEx implements LT_EX (Less Than Export)
-// Semantics: dst = (src0 < src1) ? 1 : 0
+// Semantics: dst = (src0 < src1) ? 1 : 0, signed
 func (fs *FunctionalSimulator) runLtEx(x, y int, op *core.Operation) {
 	if len(op.SrcOperands.Operands) < 2 || len(op.DstOperands.Operands) == 0 {
 		return
@@ -660,12 +683,11 @@ func (fs *FunctionalSimulator) runLtEx(x, y int, op *core.Operation) {
 	src1 := fs.readOperand(x, y, &op.SrcOperands.Operands[1])
 
 	var result uint32
-	if src0.First() < src1.First() {
+	if signExtend(src0.First()) < signExtend(src1.First()) {
 		result = 1
 	}
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, core.NewScalarWithPred(result, src0.Pred && src1.Pred))
+	fs.writeAllDsts(x, y, op, core.NewScalarWithPred(result, src0.Pred && src1.Pred))
 }
 
 // runSext implements SEXT (Sign Extend)
@@ -677,8 +699,7 @@ func (fs *FunctionalSimulator) runSext(x, y int, op *core.Operation) {
 
 	src := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, src)
+	fs.writeAllDsts(x, y, op, src)
 }
 
 // runZext implements ZEXT (Zero Extend)
@@ -690,8 +711,7 @@ func (fs *FunctionalSimulator) runZext(x, y int, op *core.Operation) {
 
 	src := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, src)
+	fs.writeAllDsts(x, y, op, src)
 }
 
 // runCastTrunc implements CAST_TRUNC (Integer Truncate)
@@ -703,8 +723,7 @@ func (fs *FunctionalSimulator) runCastTrunc(x, y int, op *core.Operation) {
 
 	src := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, src)
+	fs.writeAllDsts(x, y, op, src)
 }
 
 // runCastFptoSi implements CAST_FPTOSI (Float to Signed Integer)
@@ -722,8 +741,7 @@ func (fs *FunctionalSimulator) runCastFptoSi(x, y int, op *core.Operation) {
 
 	result := core.NewScalarWithPred(uint32(srcInt), src.Pred)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runFMulFAdd implements FMUL_FADD (Fused Multiply-Add)
@@ -750,8 +768,7 @@ func (fs *FunctionalSimulator) runFMulFAdd(x, y int, op *core.Operation) {
 		src0.Pred && src1.Pred && src2.Pred,
 	)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // runPhiConst implements PHI_CONST (Phi with Constant)
@@ -774,12 +791,11 @@ func (fs *FunctionalSimulator) runPhiConst(x, y int, op *core.Operation) {
 		selectedData = core.NewScalarWithPred(0, false)
 	}
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, selectedData)
+	fs.writeAllDsts(x, y, op, selectedData)
 }
 
 // runGrantOnce implements GRANT_ONCE (Grant Once)
-// Semantics: Pass through source value with predicate=true
+// Semantics: the first execution passes the source through, later ones are invalid
 func (fs *FunctionalSimulator) runGrantOnce(x, y int, op *core.Operation) {
 	if len(op.SrcOperands.Operands) == 0 || len(op.DstOperands.Operands) == 0 {
 		return
@@ -787,13 +803,48 @@ func (fs *FunctionalSimulator) runGrantOnce(x, y int, op *core.Operation) {
 
 	src := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
 
-	// GRANT_ONCE sets predicate=true (valid mark)
-	result := core.NewScalarWithPred(src.First(), true)
+	stateKey := fmt.Sprintf("GrantOnce_%d", op.ID)
+	localState := fs.peStates[y][x].LocalState
+	_, granted := localState[stateKey]
+	localState[stateKey] = true
 
-	for i := range op.DstOperands.Operands {
-		dst := &op.DstOperands.Operands[i]
-		fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, core.NewScalarWithPred(src.First(), src.Pred && !granted))
+}
+
+// runSel implements SEL (Select)
+// Semantics: dst = src0 != 0 ? src1 : src2
+func (fs *FunctionalSimulator) runSel(x, y int, op *core.Operation) {
+	if len(op.SrcOperands.Operands) < 3 || len(op.DstOperands.Operands) == 0 {
+		return
 	}
+
+	sel := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
+	src1 := fs.readOperand(x, y, &op.SrcOperands.Operands[1])
+	src2 := fs.readOperand(x, y, &op.SrcOperands.Operands[2])
+
+	value := src2.First()
+	if sel.First() != 0 {
+		value = src1.First()
+	}
+
+	fs.writeAllDsts(x, y, op, core.NewScalarWithPred(value, sel.Pred && src1.Pred && src2.Pred))
+}
+
+// runMulAdd implements MUL_ADD (integer multiply-accumulate)
+// Semantics: dst = src0 * src1 + src2; like core, the predicate of src2 is ignored
+func (fs *FunctionalSimulator) runMulAdd(x, y int, op *core.Operation) {
+	if len(op.SrcOperands.Operands) < 3 || len(op.DstOperands.Operands) == 0 {
+		return
+	}
+
+	src0 := fs.readOperand(x, y, &op.SrcOperands.Operands[0])
+	src1 := fs.readOperand(x, y, &op.SrcOperands.Operands[1])
+	src2 := fs.readOperand(x, y, &op.SrcOperands.Operands[2])
+
+	fs.writeAllDsts(x, y, op, core.NewScalarWithPred(
+		src0.First()*src1.First()+src2.First(),
+		src0.Pred && src1.Pred,
+	))
 }
 
 // runConstant implements CONSTANT (Constant generation)
@@ -808,8 +859,7 @@ func (fs *FunctionalSimulator) runConstant(x, y int, op *core.Operation) {
 	// CONSTANT always outputs with predicate=true
 	result := core.NewScalarWithPred(src.First(), true)
 
-	dst := &op.DstOperands.Operands[0]
-	fs.writeOperand(x, y, dst, result)
+	fs.writeAllDsts(x, y, op, result)
 }
 
 // readOperand reads a value from an operand (register, immediate, or port)

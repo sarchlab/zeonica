@@ -110,6 +110,36 @@ func (c *Core) MapProgram(program interface{}, x int, y int) {
 	c.state.WatchedQueues = matchingQueueWatchesForTile(c.state.EnableQueueWatches, c.state.ConfiguredQueueWatches, x, y)
 }
 
+// Exited reports whether any core sharing this core's exit signal has returned.
+func (c *Core) Exited() bool {
+	return c.state.exit != nil && *c.state.exit
+}
+
+// HasReturn reports whether the mapped program contains a return operation.
+func (c *Core) HasReturn() bool {
+	returnOps := c.emu.returnOpcodeFuncs()
+	for _, block := range c.state.Code.EntryBlocks {
+		for _, group := range block.InstructionGroups {
+			for _, op := range group.Operations {
+				if _, ok := returnOps[op.OpCode]; ok {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// StallDescription describes the operation that blocks the core. It returns an
+// empty string if the core is not blocked.
+func (c *Core) StallDescription() string {
+	if c.state.StallReason == "" {
+		return ""
+	}
+	return fmt.Sprintf("PE(%d,%d) %s id=%d: %s",
+		c.state.TileX, c.state.TileY, c.state.StallOpCode, c.state.StallOpID, c.state.StallReason)
+}
+
 // Tick runs the program for one cycle.
 func (c *Core) Tick() (madeProgress bool) {
 	madeProgress = c.doRecv() || madeProgress

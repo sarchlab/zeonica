@@ -134,6 +134,7 @@ type coreState struct {
 	SharedSRAMAccessor     SharedSRAMAccessor
 	IsToWriteMemory        bool
 	BlockingMemoryOps      bool
+	GepStride              uint32 // row stride for three-operand (2D) GEP
 	PendingMemoryOp        *pendingMemoryOp
 
 	routingRules          []*routingRule
@@ -2330,6 +2331,22 @@ func (i instEmulator) runGep(inst Operation, state *coreState) map[Operand]cgra.
 		dstVal = src1Val + src2Val
 		finalPred = src1Struct.Pred && src2Struct.Pred
 
+		// Three-operand (2D) GEP: base + index0*stride + index1, matching
+		// VectorCGRA OPT_GEP_2D. The stride comes from
+		// simulator.device.gep_stride.
+		if len(inst.SrcOperands.Operands) > 2 {
+			if state.GepStride == 0 {
+				panic(fmt.Sprintf(
+					"GEP id=%d at (%d,%d) has three operands but simulator.device.gep_stride is not set",
+					inst.ID, state.TileX, state.TileY,
+				))
+			}
+			src3Struct := i.readOperand(inst.SrcOperands.Operands[2], state)
+			src3Val := src3Struct.First()
+			dstVal = src1Val + src2Val*state.GepStride + src3Val
+			finalPred = finalPred && src3Struct.Pred
+		}
+
 		Trace("Inst", "Time", state.CurrentTime, "OpCode", inst.OpCode, "ID", inst.ID, "X", state.TileX, "Y", state.TileY, "Src1", fmt.Sprintf("%d(%t)", src1Val, src1Struct.Pred), "Src2", fmt.Sprintf("%d(%t)", src2Val, src2Struct.Pred), "Result", fmt.Sprintf("%d(%t)", dstVal, finalPred))
 	}
 
@@ -3166,24 +3183,17 @@ func (i instEmulator) runCmpExport(inst Operation, state *coreState) map[Operand
 	src1Val := i.readOperand(src1, state)
 	src2Val := i.readOperand(src2, state)
 
-	resultVal := 0
-
-	var finalPred bool
-	results := make(map[Operand]cgra.Data)
-	if src1Val.First() == src2Val.First() && src1Val.Pred == src2Val.Pred {
-		finalPred = src1Val.Pred
+	// The result is valid only if both operands are, like the other comparisons
+	// and VectorCGRA's CompRTL.
+	finalPred := src1Val.Pred && src2Val.Pred
+	resultVal := uint32(0)
+	if src1Val.First() == src2Val.First() {
 		resultVal = 1
-		for _, dst := range inst.DstOperands.Operands {
-			results[dst] = cgra.NewScalarWithPred(1, finalPred)
-		}
-		// fmt.Println(">>>>>>>>>>>>>>> ICMP_EQ: ", src1Val.First(), src2Val.First(), "Yes")
-	} else {
-		finalPred = src1Val.Pred
-		resultVal = 0
-		for _, dst := range inst.DstOperands.Operands {
-			results[dst] = cgra.NewScalarWithPred(0, finalPred)
-		}
-		// fmt.Println(">>>>>>>>>>>>>>> ICMP_EQ: ", src1Val.First(), src2Val.First(), "No")
+	}
+
+	results := make(map[Operand]cgra.Data)
+	for _, dst := range inst.DstOperands.Operands {
+		results[dst] = cgra.NewScalarWithPred(resultVal, finalPred)
 	}
 	Trace("Inst", "Time", state.CurrentTime, "OpCode", inst.OpCode, "ID", inst.ID, "X", state.TileX, "Y", state.TileY, "Src1", fmt.Sprintf("%d(%t)", src1Val.First(), src1Val.Pred), "Src2", fmt.Sprintf("%d(%t)", src2Val.First(), src2Val.Pred), "Result", fmt.Sprintf("%d(%t)", resultVal, finalPred))
 	return results

@@ -9,6 +9,7 @@ import (
 	"github.com/sarchlab/zeonica/api"
 	"github.com/sarchlab/zeonica/config"
 	"github.com/sarchlab/zeonica/core"
+	"github.com/sarchlab/zeonica/test/testbench/internal/kerneltest"
 )
 
 func TestBranchForKernel(t *testing.T) {
@@ -62,4 +63,17 @@ func TestBranchForKernel(t *testing.T) {
 	if retVal != expected {
 		t.Fatalf("branch_for failed: retVal=%f expected=%f", retVal, expected)
 	}
+}
+
+func TestBranchForCycles(t *testing.T) {
+	kerneltest.Run(t, kerneltest.Case{
+		Name:     "branch_for",
+		ArchSpec: kerneltest.DefaultArchSpec,
+		Program:  "tmp-generated-instructions.yaml",
+		Kernel:   BranchFor,
+		WantCycles: map[string]int64{
+			kerneltest.InOrder: 45,
+			kerneltest.Elastic: 46,
+		},
+	})
 }
