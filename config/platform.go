@@ -20,6 +20,9 @@ type tileCore interface {
 	GetTileY() int
 	GetRetVal() uint32
 	GetTickingComponent() sim.Component
+	Exited() bool
+	HasReturn() bool
+	StallDescription() string
 }
 
 type tile struct {
@@ -149,6 +152,21 @@ func (d *device) GetSize() (int, int) {
 // GetTile returns the tile at the given coordinates.
 func (d *device) GetTile(x, y int) cgra.Tile {
 	return d.Tiles[y][x]
+}
+
+// Completion reports whether the mapped programs are expected to return, whether
+// one of them has returned, and which PEs are blocked.
+func (d *device) Completion() (expectsReturn, returned bool, blocked []string) {
+	for _, row := range d.Tiles {
+		for _, t := range row {
+			expectsReturn = expectsReturn || t.Core.HasReturn()
+			returned = returned || t.Core.Exited()
+			if stall := t.Core.StallDescription(); stall != "" {
+				blocked = append(blocked, stall)
+			}
+		}
+	}
+	return expectsReturn, returned, blocked
 }
 
 // GetSidePorts returns the ports on the given side of the device.

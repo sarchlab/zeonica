@@ -4,6 +4,7 @@ package api
 import (
 	"fmt"
 	"log/slog"
+	"strings"
 
 	"github.com/sarchlab/akita/v4/sim"
 	"github.com/sarchlab/akita/v4/sim/directconnection"
@@ -46,7 +47,19 @@ type Driver interface {
 	ReadSharedMemory(x int, y int, addr uint32) uint32
 
 	// Run will run all the tasks that have been added to the driver.
+	//
+	// Run panics if the simulation deadlocks: no events are left, but no core has
+	// returned although a mapped program contains a return operation, or some
+	// FeedIn data was never accepted. A program without a return operation may
+	// legitimately end with cores waiting for more input, so a deadlock that only
+	// leaves outputs missing is not detected for it.
 	Run()
+}
+
+// completionReporter is implemented by devices that can tell whether the mapped
+// programs have finished.
+type completionReporter interface {
+	Completion() (expectsReturn, returned bool, blocked []string)
 }
 
 type portFactory interface {
@@ -508,4 +521,42 @@ func (d *driverImpl) Run() {
 	if err != nil {
 		panic(err)
 	}
+	if err := d.checkDeadlock(); err != nil {
+		panic(err)
+	}
+}
+
+// checkDeadlock inspects the device after the engine has run out of events.
+func (d *driverImpl) checkDeadlock() error {
+	reporter, ok := d.device.(completionReporter)
+	if !ok {
+		return nil
+	}
+
+	expectsReturn, returned, blocked := reporter.Completion()
+	if returned {
+		return nil
+	}
+
+	var causes []string
+	if expectsReturn {
+		causes = append(causes, "no core reached its return operation")
+	}
+	if pending := d.pendingFeedInTasks(); pending > 0 {
+		causes = append(causes, fmt.Sprintf("%d FeedIn task(s) were not fully accepted", pending))
+	}
+	if len(causes) == 0 {
+		return nil
+	}
+
+	return fmt.Errorf("simulation deadlock at %.0f ns: %s; blocked PEs: [%s]",
+		float64(d.Engine.CurrentTime())*1e9, strings.Join(causes, "; "), strings.Join(blocked, "; "))
+}
+
+func (d *driverImpl) pendingFeedInTasks() int {
+	pending := 0
+	for _, tasks := range d.feedInTasks {
+		pending += len(tasks)
+	}
+	return pending
 }
