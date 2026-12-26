@@ -42,8 +42,13 @@ type Case struct {
 	// ArchSpec and Program are paths relative to the testbench directory.
 	ArchSpec string
 	Program  string
+	// ExitDelay sets simulator.exit_delay; nil keeps the arch spec's value.
+	ExitDelay *int
 	// Env holds extra environment variables for the testbench, such as a seed.
 	Env map[string]string
+	// WantLastStoreCycle is the expected lastStoreCycle of the report, checked
+	// under every policy. Zero skips the check.
+	WantLastStoreCycle int64
 	// Kernel runs the testbench and returns the number of wrong outputs.
 	Kernel func(rt *runtimecfg.Runtime) int
 	// WantCycles maps each execution policy to run to the golden totalCycles of
@@ -102,6 +107,21 @@ func runPolicy(t *testing.T, c Case, policy string, wantCycles int64) {
 		t.Errorf("%s: %d wrong outputs", c.Name, mismatch)
 	}
 	CheckCycles(t, c.Name, result.TotalCycles, wantCycles)
+	if c.WantLastStoreCycle != 0 {
+		checkLastStore(t, c, result.LastStoreCycle)
+	}
+}
+
+func checkLastStore(t *testing.T, c Case, got *int64) {
+	t.Helper()
+
+	if got == nil {
+		t.Errorf("%s: no valid store, want the last one at cycle %d", c.Name, c.WantLastStoreCycle)
+		return
+	}
+	if *got != c.WantLastStoreCycle {
+		t.Errorf("%s: lastStoreCycle = %d, want %d", c.Name, *got, c.WantLastStoreCycle)
+	}
 }
 
 func loadRuntime(t *testing.T, c Case, policy string) *runtimecfg.Runtime {
@@ -118,6 +138,9 @@ func loadRuntime(t *testing.T, c Case, policy string) *runtimecfg.Runtime {
 		t.Fatalf("resolve runtime config: %v", err)
 	}
 	cfg.LogPath = filepath.Join(t.TempDir(), c.Name+".json.log")
+	if c.ExitDelay != nil {
+		cfg.ExitDelay = c.ExitDelay
+	}
 
 	rt, err := runtimecfg.BuildRuntime(cfg, nil)
 	if err != nil {

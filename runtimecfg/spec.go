@@ -48,6 +48,7 @@ type Simulator struct {
 	ExecutionModel        string                `yaml:"execution_model"`
 	ExecutionPolicy       string                `yaml:"execution_policy"`
 	EnableFIFOModel       *bool                 `yaml:"enable_fifo_model"`
+	ExitDelay             *int                  `yaml:"exit_delay"`
 	EnableQueueWatches    *bool                 `yaml:"enable_queue_watches"`
 	ProgramYAML           string                `yaml:"program_yaml"`
 	ReportName            string                `yaml:"report_name"`

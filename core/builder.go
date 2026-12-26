@@ -15,6 +15,7 @@ type Builder struct {
 	exitAddr              *bool
 	retValAddr            *uint32
 	exitReqAddr           *float64
+	exitDelay             *int
 	executionPolicy       string
 	strictMaxSlip         int64
 	strictFailOnViolation bool
@@ -64,6 +65,14 @@ func (b Builder) WithRetValAddr(retValAddr *uint32) Builder {
 
 func (b Builder) WithExitReqAddr(exitReqAddr *float64) Builder {
 	b.exitReqAddr = exitReqAddr
+	return b
+}
+
+// WithExitDelay sets how many cycles the program keeps running after its first
+// valid RETURN. Without it, RETURN_VALUE stops at once and RETURN_VOID after
+// ExitDelay cycles.
+func (b Builder) WithExitDelay(cycles int) Builder {
+	b.exitDelay = &cycles
 	return b
 }
 
@@ -187,6 +196,7 @@ func (b Builder) Build(name string) *Core {
 		exit:                 b.exitAddr,
 		retVal:               b.retValAddr,
 		requestExitTimestamp: b.exitReqAddr,
+		exitDelay:            b.exitDelay,
 		SelectedBlock:        nil,
 		PCInBlock:            -1,
 		Directions: map[string]bool{

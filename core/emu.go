@@ -15,6 +15,8 @@ import (
 type OpMode int
 
 const (
+	// ExitDelay is how many cycles a program keeps running after RETURN_VOID when
+	// no exit delay is configured. RETURN_VALUE then stops at once.
 	ExitDelay = 100
 )
 
@@ -98,6 +100,7 @@ func (r *ReservationState) SetReservationMap(ig InstructionGroup, state *coreSta
 type coreState struct {
 	exit                 *bool // the signal is shared between cores
 	requestExitTimestamp *float64
+	exitDelay            *int    // cycles to keep running after RETURN, nil for the per-opcode default
 	retVal               *uint32 // the value is shared between cores
 	SelectedBlock        *EntryBlock
 	Directions           map[string]bool
@@ -3039,6 +3042,23 @@ func (i instEmulator) runBlt(inst Operation, state *coreState) map[Operand]cgra.
 	return make(map[Operand]cgra.Data)
 }
 
+// requestExit records the return value and when the program stops. defaultDelay
+// applies when no exit delay is configured.
+func (s *coreState) requestExit(retVal uint32, time float64, defaultDelay int) {
+	delay := defaultDelay
+	if s.exitDelay != nil {
+		if *s.exit {
+			// The program keeps looping during the delay and may return again,
+			// which must not push the exit back or change the result.
+			return
+		}
+		delay = *s.exitDelay
+	}
+	*s.retVal = retVal
+	*s.exit = true
+	*s.requestExitTimestamp = time + float64(delay)
+}
+
 func (i instEmulator) runRetImm(inst Operation, state *coreState, time float64) map[Operand]cgra.Data {
 	var finalPred bool
 	if len(inst.SrcOperands.Operands) > 0 {
@@ -3053,9 +3073,7 @@ func (i instEmulator) runRetImm(inst Operation, state *coreState, time float64) 
 				"Y", state.TileY,
 				"SrcVal", srcVal,
 			)
-			*state.retVal = srcVal
-			*state.exit = true
-			*state.requestExitTimestamp = time
+			state.requestExit(srcVal, time, 0)
 			// 	fmt.Println("++++++++++++ RETURN executed", srcVal, "T=", time)
 			// } else {
 			// 	fmt.Println("++++++++++++ RETURN bypassed")
@@ -3081,9 +3099,7 @@ func (i instEmulator) runRetDelay(inst Operation, state *coreState, time float64
 				"Y", state.TileY,
 				"SrcVal", srcVal,
 			)
-			*state.retVal = 0
-			*state.exit = true
-			*state.requestExitTimestamp = time + ExitDelay
+			state.requestExit(0, time, ExitDelay)
 			// 	fmt.Println("++++++++++++ RETURN executed", srcVal, "T=", time)
 			// } else {
 			// 	fmt.Println("++++++++++++ RETURN bypassed")

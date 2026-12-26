@@ -22,6 +22,8 @@ type TraceObservation struct {
 	WallTime  time.Time
 	Msg       string
 	Behavior  string
+	OpCode    string
+	Pred      *bool
 	Time      *float64
 	X         *int
 	Y         *int
@@ -182,6 +184,12 @@ func assignObservationField(observation *TraceObservation, key string, value any
 	switch key {
 	case "Behavior":
 		observation.Behavior = fmt.Sprint(value)
+	case "OpCode":
+		observation.OpCode = fmt.Sprint(value)
+	case "Pred":
+		if pred, ok := value.(bool); ok {
+			observation.Pred = &pred
+		}
 	case "Time":
 		if converted, ok := toFloat64(value); ok {
 			observation.Time = float64Ptr(converted)
