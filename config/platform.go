@@ -33,6 +33,8 @@ func (t tile) GetTickingComponent() sim.Component {
 }
 
 // GetPort returns the of the tile by the side.
+//
+//nolint:gocyclo
 func (t tile) GetPort(side cgra.Side) sim.Port {
 	switch side {
 	case cgra.North:
@@ -54,6 +56,9 @@ func (t tile) GetPort(side cgra.Side) sim.Port {
 	case cgra.Router:
 		return t.Core.GetPortByName("Router")
 	default:
+		if side >= cgra.FirstSkipLinkSide {
+			return t.Core.GetPortByName(side.PortName())
+		}
 		panic("invalid side")
 	}
 }

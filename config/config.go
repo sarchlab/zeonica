@@ -3,6 +3,8 @@ package config
 
 import (
 	"fmt"
+	"log/slog"
+	"strings"
 
 	"github.com/sarchlab/akita/v4/mem/idealmemcontroller"
 	"github.com/sarchlab/akita/v4/mem/mem"
@@ -39,6 +41,14 @@ type DeviceBuilder struct {
 	localMemoryWords       int
 	enableVectorPE         bool
 	vectorLanes            int
+	linkOverrides          []LinkOverride
+}
+
+// LinkOverride is a link from tile (SrcX, SrcY) to tile (DstX, DstY).
+type LinkOverride struct {
+	SrcX, SrcY int
+	DstX, DstY int
+	Existence  bool
 }
 
 // type portFactory interface {
@@ -169,6 +179,12 @@ func (d DeviceBuilder) WithVectorConfig(enabled bool, lanes int) DeviceBuilder {
 	return d
 }
 
+// WithLinkOverrides sets the links from the arch spec's link_overrides.
+func (d DeviceBuilder) WithLinkOverrides(links []LinkOverride) DeviceBuilder {
+	d.linkOverrides = links
+	return d
+}
+
 // Build creates a CGRA device.
 func (d DeviceBuilder) Build(name string) cgra.Device {
 	dev := &device{
@@ -178,11 +194,91 @@ func (d DeviceBuilder) Build(name string) cgra.Device {
 		Tiles:  make([][]*tile, d.height),
 	}
 
+	// Skip link sides must be registered before the tiles are created.
+	skipLinks := d.skipLinks()
+	for _, link := range skipLinks {
+		cgra.RegisterSkipLinkSide(link.DstX-link.SrcX, link.DstY-link.SrcY)
+		cgra.RegisterSkipLinkSide(link.SrcX-link.DstX, link.SrcY-link.DstY)
+	}
+
 	d.createTiles(dev, name)
-	d.connectTiles(dev)
+	d.connectTiles(dev, skipLinks)
 	d.createSharedMemory(dev)
 
 	return dev
+}
+
+// skipLinks returns the links between non-adjacent tiles, one per tile pair.
+func (d DeviceBuilder) skipLinks() []LinkOverride {
+	seen := make(map[[2]int]bool)
+	links := make([]LinkOverride, 0, len(d.linkOverrides))
+	var keptMeshLinks []string
+
+	for _, link := range d.linkOverrides {
+		d.mustBeValidLink(link)
+		adjacent := cgra.IsAdjacent(link.DstX-link.SrcX, link.DstY-link.SrcY)
+
+		// Skip existence: false. Zeonica only adds links to the mesh.
+		if !link.Existence {
+			if adjacent {
+				keptMeshLinks = append(keptMeshLinks, fmt.Sprintf(
+					"(%d,%d)->(%d,%d)", link.SrcX, link.SrcY, link.DstX, link.DstY,
+				))
+			}
+			continue
+		}
+
+		// The mesh already connects neighbors.
+		if adjacent {
+			continue
+		}
+
+		// A->B and B->A share one connection.
+		pair := d.calculateTileIds(link)
+		if pair[0] > pair[1] {
+			pair[0], pair[1] = pair[1], pair[0]
+		}
+		if seen[pair] {
+			continue
+		}
+		seen[pair] = true
+
+		links = append(links, link)
+	}
+
+	if len(keptMeshLinks) > 0 {
+		slog.Warn(
+			"link_overrides: existence: false is not supported for mesh links, "+
+				"these links are still present in the simulator",
+			"links", strings.Join(keptMeshLinks, ", "),
+		)
+	}
+
+	return links
+}
+
+func (d DeviceBuilder) mustBeValidLink(link LinkOverride) {
+	inGrid := func(x, y int) bool {
+		return x >= 0 && x < d.width && y >= 0 && y < d.height
+	}
+
+	if !inGrid(link.SrcX, link.SrcY) || !inGrid(link.DstX, link.DstY) {
+		panic(fmt.Sprintf(
+			"link (%d,%d)->(%d,%d) is outside the %dx%d grid",
+			link.SrcX, link.SrcY, link.DstX, link.DstY, d.width, d.height,
+		))
+	}
+
+	if link.SrcX == link.DstX && link.SrcY == link.DstY {
+		panic(fmt.Sprintf(
+			"link (%d,%d)->(%d,%d) connects a tile to itself",
+			link.SrcX, link.SrcY, link.DstX, link.DstY,
+		))
+	}
+}
+
+func (d DeviceBuilder) calculateTileIds(link LinkOverride) [2]int {
+	return [2]int{link.SrcY*d.width + link.SrcX, link.DstY*d.width + link.DstX}
 }
 
 //nolint:funlen,gocyclo
@@ -328,7 +424,7 @@ func (d DeviceBuilder) createTiles(
 	}
 }
 
-func (d DeviceBuilder) connectTiles(dev *device) {
+func (d DeviceBuilder) connectTiles(dev *device, skipLinks []LinkOverride) {
 	for y := 0; y < d.height; y++ {
 		for x := 0; x < d.width; x++ {
 			currentTile := dev.Tiles[y][x]
@@ -354,6 +450,14 @@ func (d DeviceBuilder) connectTiles(dev *device) {
 			}
 		}
 	}
+
+	for _, link := range skipLinks {
+		dx, dy := link.DstX-link.SrcX, link.DstY-link.SrcY
+		d.connectTilePorts(
+			dev.Tiles[link.SrcY][link.SrcX], cgra.RegisterSkipLinkSide(dx, dy),
+			dev.Tiles[link.DstY][link.DstX], cgra.RegisterSkipLinkSide(-dx, -dy),
+		)
+	}
 }
 
 func (d DeviceBuilder) connectTilePorts(srcTile *tile,
@@ -364,8 +468,8 @@ func (d DeviceBuilder) connectTilePorts(srcTile *tile,
 	dstPort := dstTile.GetPort(dstSide)
 
 	connName := fmt.Sprintf("%s.%s.%s.%s",
-		srcTile.Core.Name(), srcSide.Name(),
-		dstTile.Core.Name(), dstSide.Name(),
+		srcTile.Core.Name(), srcSide.PortName(),
+		dstTile.Core.Name(), dstSide.PortName(),
 	)
 	conn := directconnection.MakeBuilder().
 		WithEngine(d.engine).

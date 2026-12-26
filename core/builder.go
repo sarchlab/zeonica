@@ -139,7 +139,7 @@ func readyHeldTraceEnabledFromEnv() bool {
 
 // Build creates a core.
 //
-//nolint:funlen
+//nolint:funlen,gocyclo
 func (b Builder) Build(name string) *Core {
 	c := &Core{}
 
@@ -167,6 +167,9 @@ func (b Builder) Build(name string) *Core {
 	if err != nil {
 		panic(err)
 	}
+
+	skipLinkSides := cgra.SkipLinkSides()
+	numSides := int(cgra.FirstSkipLinkSide) + len(skipLinkSides)
 
 	c.TickingComponent = sim.NewTickingComponent(name, b.engine, b.freq, c)
 	c.emu = instEmulator{
@@ -233,13 +236,13 @@ func (b Builder) Build(name string) *Core {
 	}
 
 	for i := 0; i < 4; i++ {
-		c.state.RecvBufHead[i] = make([]cgra.Data, 12)
-		c.state.RecvBufHeadReady[i] = make([]bool, 12)
-		c.state.SendBufHead[i] = make([]cgra.Data, 12)
-		c.state.SendBufHeadBusy[i] = make([]bool, 12)
-		c.state.RecvBufQueue[i] = make([][]cgra.Data, 12)
-		c.state.SendBufQueue[i] = make([][]cgra.Data, 12)
-		for direction := 0; direction < 12; direction++ {
+		c.state.RecvBufHead[i] = make([]cgra.Data, numSides)
+		c.state.RecvBufHeadReady[i] = make([]bool, numSides)
+		c.state.SendBufHead[i] = make([]cgra.Data, numSides)
+		c.state.SendBufHeadBusy[i] = make([]bool, numSides)
+		c.state.RecvBufQueue[i] = make([][]cgra.Data, numSides)
+		c.state.SendBufQueue[i] = make([][]cgra.Data, numSides)
+		for direction := 0; direction < numSides; direction++ {
 			c.state.RecvBufQueue[i][direction] = make([]cgra.Data, 0, incomingBufCap)
 			c.state.SendBufQueue[i][direction] = make([]cgra.Data, 0, outgoingBufCap)
 		}
@@ -259,14 +262,23 @@ func (b Builder) Build(name string) *Core {
 	b.makePort(c, cgra.Dummy1, incomingBufCap, outgoingBufCap)
 	b.makePort(c, cgra.Dummy2, incomingBufCap, outgoingBufCap)
 	b.makePort(c, cgra.Dummy3, incomingBufCap, outgoingBufCap)
+	for _, side := range skipLinkSides {
+		c.state.Directions[side.Name()] = true
+		b.makePort(c, side, incomingBufCap, outgoingBufCap)
+	}
+
+	c.dataSides = append([]cgra.Side{
+		cgra.North, cgra.East, cgra.South, cgra.West,
+		cgra.NorthEast, cgra.NorthWest, cgra.SouthEast, cgra.SouthWest,
+	}, skipLinkSides...)
 
 	return c
 }
 
 func (b *Builder) makePort(c *Core, side cgra.Side, incomingBufCap, outgoingBufCap int) {
-	localPort := sim.NewPort(c, incomingBufCap, outgoingBufCap, c.Name()+"."+side.Name())
+	localPort := sim.NewPort(c, incomingBufCap, outgoingBufCap, c.Name()+"."+side.PortName())
 	c.ports[side] = &portPair{
 		local: localPort,
 	}
-	c.AddPort(side.Name(), localPort)
+	c.AddPort(side.PortName(), localPort)
 }

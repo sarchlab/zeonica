@@ -1836,6 +1836,9 @@ func (i instEmulator) normalizeDirection(s string) string {
 	case "ROUTER":
 		return "Router"
 	default:
+		if side, found := cgra.LookupSkipLinkSide(u); found {
+			return side.Name()
+		}
 		return s
 	}
 }
@@ -2249,7 +2252,11 @@ func (i instEmulator) getDirecIndex(side string) int {
 	case "Router":
 		srcIndex = int(cgra.Router)
 	default:
-		panic("invalid side")
+		skipLinkSide, found := cgra.LookupSkipLinkSide(side)
+		if !found {
+			panic("invalid side")
+		}
+		srcIndex = int(skipLinkSide)
 	}
 
 	return srcIndex
