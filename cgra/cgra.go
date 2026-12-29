@@ -2,6 +2,9 @@
 package cgra
 
 import (
+	"fmt"
+	"strings"
+
 	"github.com/sarchlab/akita/v4/sim"
 )
 
@@ -35,6 +38,64 @@ const (
 	Dummy3
 )
 
+// Skip link sides are the ports of links between non-adjacent tiles.
+// Each is named after its offset and registered at runtime.
+
+// FirstSkipLinkSide is the first side that is used for skip link sides.
+const FirstSkipLinkSide = Dummy3 + 1
+
+// skipLinkSideRegistry holds the registered skip link sides.
+var skipLinkSideRegistry = struct {
+	byName map[string]Side
+	names  []string
+}{byName: make(map[string]Side)}
+
+// IsAdjacent reports whether (dx, dy) points to one of the 8 neighbors.
+func IsAdjacent(dx, dy int) bool {
+	return (dx != 0 || dy != 0) &&
+		dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1
+}
+
+// RegisterSkipLinkSide returns the side named "X<dx>Y<dy>", registering it if needed.
+func RegisterSkipLinkSide(dx, dy int) Side {
+	if dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1 {
+		panic(fmt.Sprintf("invalid skip link side (%d,%d)", dx, dy))
+	}
+
+	name := fmt.Sprintf("X%dY%d", dx, dy)
+
+	if side, found := skipLinkSideRegistry.byName[name]; found {
+		return side
+	}
+
+	side := FirstSkipLinkSide + Side(len(skipLinkSideRegistry.names))
+	skipLinkSideRegistry.byName[name] = side
+	skipLinkSideRegistry.names = append(skipLinkSideRegistry.names, name)
+
+	return side
+}
+
+func LookupSkipLinkSide(name string) (Side, bool) {
+	side, found := skipLinkSideRegistry.byName[name]
+
+	return side, found
+}
+
+// SkipLinkSides returns all registered skip link sides.
+func SkipLinkSides() []Side {
+	sides := make([]Side, len(skipLinkSideRegistry.names))
+	for i := range sides {
+		sides[i] = FirstSkipLinkSide + Side(i)
+	}
+
+	return sides
+}
+
+// PortName returns Name with "-" replaced by "Neg", as Akita names cannot contain "-".
+func (s Side) PortName() string {
+	return strings.ReplaceAll(s.Name(), "-", "Neg")
+}
+
 // Name returns the name of the side.
 //
 //nolint:gocyclo
@@ -65,6 +126,10 @@ func (s Side) Name() string {
 	case Dummy3:
 		return "Dummy3"
 	default:
+		index := int(s - FirstSkipLinkSide)
+		if index >= 0 && index < len(skipLinkSideRegistry.names) {
+			return skipLinkSideRegistry.names[index]
+		}
 		panic("invalid side")
 	}
 }

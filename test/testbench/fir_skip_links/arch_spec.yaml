@@ -1,0 +1,199 @@
+# 4x4 architecture of Neura's test/arch_spec/architecture_skip_links.yaml.
+
+architecture:
+  name: "NeuraMultiCgra"
+  version: "1.0"
+
+multi_cgra_defaults:
+  base_topology: "mesh"
+  rows: 1
+  columns: 1
+
+cgra_defaults:
+  rows: 4
+  columns: 4
+  ctrl_mem_items: 20
+  base_topology: "mesh"
+
+tile_defaults:
+  num_registers: 32
+  local_memory_words: 2048
+  fu_types: ["add", "mul", "div", "fadd", "fmul", "fdiv", "logic", "cmp", "sel", "type_conv", "vfmul", "fadd_fadd", "fmul_fadd", "grant", "loop_control", "phi", "constant", "mem", "return", "mem_indexed", "alloca", "shift"]
+
+link_defaults:
+  latency: 1
+  bandwidth: 32
+
+link_overrides:
+  # Removes the mesh links between columns 1 and 2.
+  - src_tile_x: 1
+    src_tile_y: 0
+    dst_tile_x: 2
+    dst_tile_y: 0
+    existence: false
+
+  - src_tile_x: 2
+    src_tile_y: 0
+    dst_tile_x: 1
+    dst_tile_y: 0
+    existence: false
+
+  - src_tile_x: 1
+    src_tile_y: 1
+    dst_tile_x: 2
+    dst_tile_y: 1
+    existence: false
+
+  - src_tile_x: 2
+    src_tile_y: 1
+    dst_tile_x: 1
+    dst_tile_y: 1
+    existence: false
+
+  - src_tile_x: 1
+    src_tile_y: 2
+    dst_tile_x: 2
+    dst_tile_y: 2
+    existence: false
+
+  - src_tile_x: 2
+    src_tile_y: 2
+    dst_tile_x: 1
+    dst_tile_y: 2
+    existence: false
+
+  - src_tile_x: 1
+    src_tile_y: 3
+    dst_tile_x: 2
+    dst_tile_y: 3
+    existence: false
+
+  - src_tile_x: 2
+    src_tile_y: 3
+    dst_tile_x: 1
+    dst_tile_y: 3
+    existence: false
+
+  # Adds skip links between tile (x,y) and tile (x+2,y).
+  - src_tile_x: 0
+    src_tile_y: 0
+    dst_tile_x: 2
+    dst_tile_y: 0
+    existence: true
+
+  - src_tile_x: 2
+    src_tile_y: 0
+    dst_tile_x: 0
+    dst_tile_y: 0
+    existence: true
+
+  - src_tile_x: 1
+    src_tile_y: 0
+    dst_tile_x: 3
+    dst_tile_y: 0
+    existence: true
+
+  - src_tile_x: 3
+    src_tile_y: 0
+    dst_tile_x: 1
+    dst_tile_y: 0
+    existence: true
+
+  - src_tile_x: 0
+    src_tile_y: 1
+    dst_tile_x: 2
+    dst_tile_y: 1
+    existence: true
+
+  - src_tile_x: 2
+    src_tile_y: 1
+    dst_tile_x: 0
+    dst_tile_y: 1
+    existence: true
+
+  - src_tile_x: 1
+    src_tile_y: 1
+    dst_tile_x: 3
+    dst_tile_y: 1
+    existence: true
+
+  - src_tile_x: 3
+    src_tile_y: 1
+    dst_tile_x: 1
+    dst_tile_y: 1
+    existence: true
+
+  - src_tile_x: 0
+    src_tile_y: 2
+    dst_tile_x: 2
+    dst_tile_y: 2
+    existence: true
+
+  - src_tile_x: 2
+    src_tile_y: 2
+    dst_tile_x: 0
+    dst_tile_y: 2
+    existence: true
+
+  - src_tile_x: 1
+    src_tile_y: 2
+    dst_tile_x: 3
+    dst_tile_y: 2
+    existence: true
+
+  - src_tile_x: 3
+    src_tile_y: 2
+    dst_tile_x: 1
+    dst_tile_y: 2
+    existence: true
+
+  - src_tile_x: 0
+    src_tile_y: 3
+    dst_tile_x: 2
+    dst_tile_y: 3
+    existence: true
+
+  - src_tile_x: 2
+    src_tile_y: 3
+    dst_tile_x: 0
+    dst_tile_y: 3
+    existence: true
+
+  - src_tile_x: 1
+    src_tile_y: 3
+    dst_tile_x: 3
+    dst_tile_y: 3
+    existence: true
+
+  - src_tile_x: 3
+    src_tile_y: 3
+    dst_tile_x: 1
+    dst_tile_y: 3
+    existence: true
+
+extensions:
+  crossbar: false
+
+simulator:
+  execution_model: "serial"
+  execution_policy: "in_order_dataflow"
+  enable_fifo_model: false
+
+  logging:
+    enabled: true
+    enableTrace: true
+    file: "<test>.json.log"
+
+  driver:
+    name: "Driver"
+    frequency: "1GHz"
+    port_incoming_buffer_depth: 4
+    port_outgoing_buffer_depth: 4
+
+  device:
+    name: "Device"
+    frequency: "1GHz"
+    bind_to_architecture: true
+    memory_mode: "local"
+    port_incoming_buffer_depth: 8
+    port_outgoing_buffer_depth: 8

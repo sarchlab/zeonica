@@ -20,6 +20,8 @@ type Core struct {
 	*sim.TickingComponent
 
 	ports map[cgra.Side]*portPair
+	// dataSides are the compass and skip link sides that carry data.
+	dataSides []cgra.Side
 
 	state coreState
 	emu   instEmulator
@@ -129,7 +131,8 @@ func makeBytesFromUint32(data uint32) []byte {
 //nolint:gocyclo
 func (c *Core) doSend() bool {
 	madeProgress := false
-	for i := 0; i < 8; i++ { // only 8 directions
+	for _, side := range c.dataSides {
+		i := int(side)
 		for color := 0; color < 4; color++ {
 			if !c.state.sendQueueHasData(color, i) {
 				continue
@@ -142,14 +145,14 @@ func (c *Core) doSend() bool {
 			//fmt.Printf("\033[31m (%d, %d) Sending data %d to %s\033[0m\n", c.state.TileX, c.state.TileY, c.state.SendBufHead[color][i].First(), c.ports[cgra.Side(i)].remote)
 
 			msg := cgra.MoveMsgBuilder{}.
-				WithDst(c.ports[cgra.Side(i)].remote).
-				WithSrc(c.ports[cgra.Side(i)].local.AsRemote()).
+				WithDst(c.ports[side].remote).
+				WithSrc(c.ports[side].local.AsRemote()).
 				WithData(head).
 				WithSendTime(c.Engine.CurrentTime()).
 				WithColor(color).
 				Build()
 
-			err := c.ports[cgra.Side(i)].local.Send(msg)
+			err := c.ports[side].local.Send(msg)
 			if err != nil {
 				continue
 			}
@@ -287,8 +290,9 @@ func convert4BytesToUint32(data []byte) uint32 {
 //nolint:gocyclo
 func (c *Core) doRecv() bool {
 	madeProgress := false
-	for i := 0; i < 8; i++ { //direction
-		item := c.ports[cgra.Side(i)].local.PeekIncoming()
+	for _, side := range c.dataSides {
+		i := int(side)
+		item := c.ports[side].local.PeekIncoming()
 		if item == nil {
 			continue
 		}
@@ -329,7 +333,7 @@ func (c *Core) doRecv() bool {
 				ObserveDataFlow("Recv", timeValue, "", "", string(msg.Src), string(msg.Dst))
 			}
 
-			c.ports[cgra.Side(i)].local.RetrieveIncoming()
+			c.ports[side].local.RetrieveIncoming()
 			madeProgress = true
 		}
 	}

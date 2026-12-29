@@ -13,11 +13,12 @@ import (
 // It intentionally keeps an inline map at each level to allow forward-compatible
 // extension without changing callers.
 type ArchSpec struct {
-	CGRADefaults CGRADefaults   `yaml:"cgra_defaults"`
-	TileDefaults TileDefaults   `yaml:"tile_defaults"`
-	LinkDefaults LinkDefaults   `yaml:"link_defaults"`
-	Simulator    Simulator      `yaml:"simulator"`
-	Extra        map[string]any `yaml:",inline"`
+	CGRADefaults  CGRADefaults        `yaml:"cgra_defaults"`
+	TileDefaults  TileDefaults        `yaml:"tile_defaults"`
+	LinkDefaults  LinkDefaults        `yaml:"link_defaults"`
+	LinkOverrides []LinkOverrideEntry `yaml:"link_overrides"`
+	Simulator     Simulator           `yaml:"simulator"`
+	Extra         map[string]any      `yaml:",inline"`
 }
 
 // CGRADefaults contains default CGRA shape settings from arch spec.
@@ -40,6 +41,16 @@ type TileDefaults struct {
 type LinkDefaults struct {
 	Latency   *int           `yaml:"latency"`
 	Bandwidth *int           `yaml:"bandwidth"`
+	Extra     map[string]any `yaml:",inline"`
+}
+
+// LinkOverrideEntry is one link_overrides entry. Latency and bandwidth are ignored.
+type LinkOverrideEntry struct {
+	SrcTileX  *int           `yaml:"src_tile_x"`
+	SrcTileY  *int           `yaml:"src_tile_y"`
+	DstTileX  *int           `yaml:"dst_tile_x"`
+	DstTileY  *int           `yaml:"dst_tile_y"`
+	Existence *bool          `yaml:"existence"`
 	Extra     map[string]any `yaml:",inline"`
 }
 

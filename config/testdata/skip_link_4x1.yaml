@@ -1,0 +1,43 @@
+# Tile (0,0) sends 42 to tile (2,0), which adds 1 and sends it back.
+array_config:
+  columns: 4
+  rows: 1
+  cores:
+    - column: 0
+      row: 0
+      core_id: "0"
+      entries:
+        - entry_id: "entry0"
+          instructions:
+            - operations:
+                - opcode: "CONSTANT"
+                  id: 1
+                  src_operands:
+                    - operand: "#42"
+                      color: "RED"
+                  dst_operands:
+                    - operand: "X2Y0"
+                      color: "RED"
+            - operations:
+                - opcode: "RETURN_VALUE"
+                  id: 2
+                  src_operands:
+                    - operand: "X2Y0"
+                      color: "RED"
+    - column: 2
+      row: 0
+      core_id: "2"
+      entries:
+        - entry_id: "entry0"
+          instructions:
+            - operations:
+                - opcode: "ADD"
+                  id: 3
+                  src_operands:
+                    - operand: "X-2Y0"
+                      color: "RED"
+                    - operand: "#1"
+                      color: "RED"
+                  dst_operands:
+                    - operand: "X-2Y0"
+                      color: "RED"
