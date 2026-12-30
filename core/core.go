@@ -13,6 +13,10 @@ import (
 type portPair struct {
 	local  sim.Port
 	remote sim.RemotePort
+
+	// Set if the architecture has no link in this direction.
+	sendDisabled bool
+	recvDisabled bool
 }
 
 // Core models one CGRA compute core with local state and ports.
@@ -84,13 +88,25 @@ func (c *Core) SetRemotePort(side cgra.Side, remote sim.RemotePort) {
 	c.ports[side].remote = remote
 }
 
+// DisableSend makes MapProgram reject programs that send to the side.
+func (c *Core) DisableSend(side cgra.Side) {
+	c.ports[side].sendDisabled = true
+}
+
+// DisableRecv makes MapProgram reject programs that receive from the side.
+func (c *Core) DisableRecv(side cgra.Side) {
+	c.ports[side].recvDisabled = true
+}
+
 func (c *Core) SetSharedSRAMAccessor(accessor SharedSRAMAccessor) {
 	c.state.SharedSRAMAccessor = accessor
 }
 
 // MapProgram sets the program that the core needs to run.
+// It panics if the program uses a link that does not exist.
 func (c *Core) MapProgram(program interface{}, x int, y int) {
 	if prog, ok := program.(Program); ok {
+		c.mustOnlyUseExistingLinks(prog, x, y)
 		c.state.Code = prog
 	} else {
 		panic("MapProgram expects core.Program type")
@@ -110,6 +126,43 @@ func (c *Core) MapProgram(program interface{}, x int, y int) {
 	c.state.TileX = uint32(x)
 	c.state.TileY = uint32(y)
 	c.state.WatchedQueues = matchingQueueWatchesForTile(c.state.EnableQueueWatches, c.state.ConfiguredQueueWatches, x, y)
+}
+
+func (c *Core) mustOnlyUseExistingLinks(program Program, x, y int) {
+	for _, block := range program.EntryBlocks {
+		for _, group := range block.InstructionGroups {
+			for _, op := range group.Operations {
+				if err := c.checkLinks(op); err != nil {
+					panic(fmt.Sprintf("tile (%d,%d): %v", x, y, err))
+				}
+			}
+		}
+	}
+}
+
+func (c *Core) checkLinks(op Operation) error {
+	for _, src := range op.SrcOperands.Operands {
+		if side, ok := c.operandSide(src); ok && c.ports[side].recvDisabled {
+			return fmt.Errorf("%s (id %d) receives from %s, but this link does not exist",
+				op.OpCode, op.ID, side.Name())
+		}
+	}
+	for _, dst := range op.DstOperands.Operands {
+		if side, ok := c.operandSide(dst); ok && c.ports[side].sendDisabled {
+			return fmt.Errorf("%s (id %d) sends to %s, but this link does not exist",
+				op.OpCode, op.ID, side.Name())
+		}
+	}
+	return nil
+}
+
+// operandSide returns the side that the operand refers to, if it is a port.
+func (c *Core) operandSide(operand Operand) (cgra.Side, bool) {
+	name := c.emu.normalizeDirection(operand.Impl)
+	if !c.state.Directions[name] {
+		return 0, false
+	}
+	return cgra.Side(c.emu.getDirecIndex(name)), true
 }
 
 // Tick runs the program for one cycle.
