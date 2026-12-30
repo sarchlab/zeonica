@@ -13,6 +13,8 @@ type tileCore interface {
 	sim.Component
 	MapProgram(program interface{}, x int, y int)
 	SetRemotePort(side cgra.Side, port sim.RemotePort)
+	DisableSend(side cgra.Side)
+	DisableRecv(side cgra.Side)
 	SetSharedSRAMAccessor(accessor core.SharedSRAMAccessor)
 	GetMemory(x int, y int, addr uint32) uint32
 	WriteMemory(x int, y int, data uint32, baseAddr uint32)

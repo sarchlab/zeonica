@@ -3,8 +3,6 @@ package config
 
 import (
 	"fmt"
-	"log/slog"
-	"strings"
 
 	"github.com/sarchlab/akita/v4/mem/idealmemcontroller"
 	"github.com/sarchlab/akita/v4/mem/mem"
@@ -44,11 +42,29 @@ type DeviceBuilder struct {
 	linkOverrides          []LinkOverride
 }
 
-// LinkOverride is a link from tile (SrcX, SrcY) to tile (DstX, DstY).
+// LinkOverride adds or removes the link from tile (SrcX, SrcY) to tile (DstX, DstY).
+//
+// Neighbors are linked in both directions by default, and removing a link only
+// removes the given direction. A link between non-adjacent tiles is added in both
+// directions, unless another entry removes the opposite one.
 type LinkOverride struct {
 	SrcX, SrcY int
 	DstX, DstY int
 	Existence  bool
+}
+
+func (l LinkOverride) link() directedLink {
+	return directedLink{srcX: l.SrcX, srcY: l.SrcY, dstX: l.DstX, dstY: l.DstY}
+}
+
+// directedLink is one direction of the link between two tiles.
+type directedLink struct {
+	srcX, srcY int
+	dstX, dstY int
+}
+
+func (l directedLink) reverse() directedLink {
+	return directedLink{srcX: l.dstX, srcY: l.dstY, dstX: l.srcX, dstY: l.srcY}
 }
 
 // type portFactory interface {
@@ -195,66 +211,54 @@ func (d DeviceBuilder) Build(name string) cgra.Device {
 	}
 
 	// Skip link sides must be registered before the tiles are created.
-	skipLinks := d.skipLinks()
+	skipLinks, removedLinks := d.resolveLinks()
 	for _, link := range skipLinks {
-		cgra.RegisterSkipLinkSide(link.DstX-link.SrcX, link.DstY-link.SrcY)
-		cgra.RegisterSkipLinkSide(link.SrcX-link.DstX, link.SrcY-link.DstY)
+		cgra.RegisterSkipLinkSide(link.dstX-link.srcX, link.dstY-link.srcY)
+		cgra.RegisterSkipLinkSide(link.srcX-link.dstX, link.srcY-link.dstY)
 	}
 
 	d.createTiles(dev, name)
-	d.connectTiles(dev, skipLinks)
+	d.connectTiles(dev, skipLinks, removedLinks)
 	d.createSharedMemory(dev)
 
 	return dev
 }
 
-// skipLinks returns the links between non-adjacent tiles, one per tile pair.
-func (d DeviceBuilder) skipLinks() []LinkOverride {
-	seen := make(map[[2]int]bool)
-	links := make([]LinkOverride, 0, len(d.linkOverrides))
-	var keptMeshLinks []string
+// resolveLinks applies the link overrides on top of the mesh.
+// If a link has several entries, the last one wins.
+//
+// skipLinks holds one link per pair of non-adjacent tiles.
+// removed is true for the links that do not exist.
+func (d DeviceBuilder) resolveLinks() (skipLinks []directedLink, removed map[directedLink]bool) {
+	removed = make(map[directedLink]bool, len(d.linkOverrides))
+	for _, override := range d.linkOverrides {
+		d.mustBeValidLink(override)
+		removed[override.link()] = !override.Existence
+	}
 
-	for _, link := range d.linkOverrides {
-		d.mustBeValidLink(link)
-		adjacent := cgra.IsAdjacent(link.DstX-link.SrcX, link.DstY-link.SrcY)
-
-		// Skip existence: false. Zeonica only adds links to the mesh.
-		if !link.Existence {
-			if adjacent {
-				keptMeshLinks = append(keptMeshLinks, fmt.Sprintf(
-					"(%d,%d)->(%d,%d)", link.SrcX, link.SrcY, link.DstX, link.DstY,
-				))
-			}
-			continue
-		}
+	seen := make(map[directedLink]bool)
+	for _, override := range d.linkOverrides {
+		link := override.link()
 
 		// The mesh already connects neighbors.
-		if adjacent {
+		if cgra.IsAdjacent(link.dstX-link.srcX, link.dstY-link.srcY) {
 			continue
 		}
 
-		// A->B and B->A share one connection.
-		pair := d.calculateTileIds(link)
-		if pair[0] > pair[1] {
-			pair[0], pair[1] = pair[1], pair[0]
-		}
-		if seen[pair] {
+		// Both directions share one connection.
+		if seen[link] || seen[link.reverse()] {
 			continue
 		}
-		seen[pair] = true
+		seen[link] = true
+		skipLinks = append(skipLinks, link)
 
-		links = append(links, link)
+		// The mesh has no skip links, so a single entry decides both directions.
+		if _, found := removed[link.reverse()]; !found {
+			removed[link.reverse()] = removed[link]
+		}
 	}
 
-	if len(keptMeshLinks) > 0 {
-		slog.Warn(
-			"link_overrides: existence: false is not supported for mesh links, "+
-				"these links are still present in the simulator",
-			"links", strings.Join(keptMeshLinks, ", "),
-		)
-	}
-
-	return links
+	return skipLinks, removed
 }
 
 func (d DeviceBuilder) mustBeValidLink(link LinkOverride) {
@@ -275,10 +279,6 @@ func (d DeviceBuilder) mustBeValidLink(link LinkOverride) {
 			link.SrcX, link.SrcY, link.DstX, link.DstY,
 		))
 	}
-}
-
-func (d DeviceBuilder) calculateTileIds(link LinkOverride) [2]int {
-	return [2]int{link.SrcY*d.width + link.SrcX, link.DstY*d.width + link.DstX}
 }
 
 //nolint:funlen,gocyclo
@@ -424,46 +424,68 @@ func (d DeviceBuilder) createTiles(
 	}
 }
 
-func (d DeviceBuilder) connectTiles(dev *device, skipLinks []LinkOverride) {
+func (d DeviceBuilder) connectTiles(dev *device, skipLinks []directedLink, removedLinks map[directedLink]bool) {
 	for y := 0; y < d.height; y++ {
 		for x := 0; x < d.width; x++ {
 			currentTile := dev.Tiles[y][x]
 			// connect to the East tile
 			if x < d.width-1 {
 				eastTile := dev.Tiles[y][x+1]
-				d.connectTilePorts(currentTile, cgra.East, eastTile, cgra.West)
+				d.connectTilePorts(currentTile, cgra.East, eastTile, cgra.West, removedLinks)
 			}
 			// connect to the North tile
 			if y < d.height-1 {
 				northTile := dev.Tiles[y+1][x]
-				d.connectTilePorts(currentTile, cgra.North, northTile, cgra.South)
+				d.connectTilePorts(currentTile, cgra.North, northTile, cgra.South, removedLinks)
 			}
 			// connect to the North East tile
 			if y < d.height-1 && x < d.width-1 {
 				northEastTile := dev.Tiles[y+1][x+1]
-				d.connectTilePorts(currentTile, cgra.NorthEast, northEastTile, cgra.SouthWest)
+				d.connectTilePorts(currentTile, cgra.NorthEast, northEastTile, cgra.SouthWest, removedLinks)
 			}
 			// connect to the North West tile
 			if y < d.height-1 && x > 0 {
 				northWestTile := dev.Tiles[y+1][x-1]
-				d.connectTilePorts(currentTile, cgra.NorthWest, northWestTile, cgra.SouthEast)
+				d.connectTilePorts(currentTile, cgra.NorthWest, northWestTile, cgra.SouthEast, removedLinks)
 			}
 		}
 	}
 
 	for _, link := range skipLinks {
-		dx, dy := link.DstX-link.SrcX, link.DstY-link.SrcY
+		dx, dy := link.dstX-link.srcX, link.dstY-link.srcY
 		d.connectTilePorts(
-			dev.Tiles[link.SrcY][link.SrcX], cgra.RegisterSkipLinkSide(dx, dy),
-			dev.Tiles[link.DstY][link.DstX], cgra.RegisterSkipLinkSide(-dx, -dy),
+			dev.Tiles[link.srcY][link.srcX], cgra.RegisterSkipLinkSide(dx, dy),
+			dev.Tiles[link.dstY][link.dstX], cgra.RegisterSkipLinkSide(-dx, -dy),
+			removedLinks,
 		)
 	}
 }
 
+// connectTilePorts connects two tiles in both directions, except for the
+// directions in removedLinks.
 func (d DeviceBuilder) connectTilePorts(srcTile *tile,
 	srcSide cgra.Side,
 	dstTile *tile,
-	dstSide cgra.Side) {
+	dstSide cgra.Side,
+	removedLinks map[directedLink]bool) {
+	link := directedLink{
+		srcX: srcTile.GetTileX(), srcY: srcTile.GetTileY(),
+		dstX: dstTile.GetTileX(), dstY: dstTile.GetTileY(),
+	}
+	forwardRemoved, backwardRemoved := removedLinks[link], removedLinks[link.reverse()]
+
+	if forwardRemoved {
+		srcTile.Core.DisableSend(srcSide)
+		dstTile.Core.DisableRecv(dstSide)
+	}
+	if backwardRemoved {
+		dstTile.Core.DisableSend(dstSide)
+		srcTile.Core.DisableRecv(srcSide)
+	}
+	if forwardRemoved && backwardRemoved {
+		return
+	}
+
 	srcPort := srcTile.GetPort(srcSide)
 	dstPort := dstTile.GetPort(dstSide)
 
@@ -479,6 +501,10 @@ func (d DeviceBuilder) connectTilePorts(srcTile *tile,
 	conn.PlugIn(srcPort)
 	conn.PlugIn(dstPort)
 
-	srcTile.SetRemotePort(srcSide, dstPort.AsRemote())
-	dstTile.SetRemotePort(dstSide, srcPort.AsRemote())
+	if !forwardRemoved {
+		srcTile.SetRemotePort(srcSide, dstPort.AsRemote())
+	}
+	if !backwardRemoved {
+		dstTile.SetRemotePort(dstSide, srcPort.AsRemote())
+	}
 }
